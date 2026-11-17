@@ -99,5 +99,5 @@ method combineStates(Histogram, state1, state2) = state1 + state2
  12: iterate_r8 (4)
  13: iterate_r9 (4)
 ---
-allocated=689648/26003, peak=184
+allocated=644232/25838, peak=136
 */

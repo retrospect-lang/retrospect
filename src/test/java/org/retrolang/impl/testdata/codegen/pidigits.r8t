@@ -474,11 +474,11 @@ run_x0(i1):
    7: X3 ← null;
    8: I8 ← 1;
    9: X9 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  10: setInt[](Frame1i2x.x0(X9), 0, 1);
+  10: setInt[](Frame1i1x.x0(X9), 0, 1);
   11: X10 ← [];
   12: I11 ← 0;
   13: X12 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  14: setInt[](Frame1i2x.x0(X12), 0, 1);
+  14: setInt[](Frame1i1x.x0(X12), 0, 1);
   15: I13 ← 1; → 17
 = 16: test I1 < I13; T:→ 117
 - 17: I14 ← Math.addExact(I13, 1); ArithmeticException:→ 147
@@ -511,11 +511,11 @@ run_x0(i1):
   44: test I18 == 0; T:→ 133
   45: test I18 < 0; T:→ 133
   46: X16 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  47: setInt[](Frame1i2x.x0(X16), 0, I8);
+  47: setInt[](Frame1i1x.x0(X16), 0, I8);
   48: X17 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  49: setInt[](Frame1i2x.x0(X17), 0, I15);
+  49: setInt[](Frame1i1x.x0(X17), 0, I15);
   50: X15 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  51: setInt[](Frame1i2x.x0(X15), 0, I18);
+  51: setInt[](Frame1i1x.x0(X15), 0, I18);
   52: [{q: BigInt({mag: x0:*[]@xxxx, signum: 1}), r: BigInt({mag: x1:*[]@xxxx, signum: i0}), s: BigInt({mag: [], signum: 0}), t: BigInt({mag: x2:*[]@xxxx, signum: 1})}] ← compose_x2(X0, addRef(X9), addRef(X10), I11, addRef(X12), X16, X17, 1, X15); X15 ← stackRest; unwind:→ 131
   53: X20 ← TState.fnResult(X0, 0);
   54: X21 ← TState.fnResult(X0, 1);
@@ -547,14 +547,14 @@ run_x0(i1):
   80: I6 ← Math.negateExact(I6); ArithmeticException:→ 140
   81: test I6 < 0; T:→ 140
   82: X15 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  83: setInt[](Frame1i2x.x0(X15), 0, I6);
+  83: setInt[](Frame1i1x.x0(X15), 0, I6);
   84: I6 ← -1; → 87
 - 85: X15 ← [];
   86: I6 ← 0;
 - 87: X17 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  88: setInt[](Frame1i2x.x0(X17), 0, 10);
+  88: setInt[](Frame1i1x.x0(X17), 0, 10);
   89: X18 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  90: setInt[](Frame1i2x.x0(X18), 0, 1);
+  90: setInt[](Frame1i1x.x0(X18), 0, 1);
   91: [{q: BigInt({mag: x0:*[]@xxxx, signum: 1}), r: BigInt({mag: x1:*[]@xxxx, signum: i0}), s: BigInt({mag: [], signum: 0}), t: BigInt({mag: x2:*[]@xxxx, signum: 1})}] ← compose_x2(X0, X17, X15, I6, X18, addRef(X9), addRef(X10), I16, addRef(X12)); X6 ← stackRest; unwind:→ 127
   92: X15 ← TState.fnResult(X0, 0);
   93: X17 ← TState.fnResult(X0, 1);
@@ -568,10 +568,10 @@ run_x0(i1):
  101: addRef(X7); X4 ← newStackEntry(⟦pidigits.r8t+3:10_7 _t0, spigot = nextDigit(spigot) ∥ digits_ro=LoopRO(EnumerateAllKeys, SaverLoop(SaveElements), True), digits_rw=LoopRW(Absent, X7), _key=[I13]⟧);
  102: X4 ← TState.fillStackEntry(X0, X5, X4, ⟨loop@9_state⸨digits_rw=LoopRW(Absent, x0:*[]@xxxx), spigot={k: i0, z: {q: BigInt({mag: x0:*[]@xxxx, signum: 1}), r: BigInt({mag: x0:*[]@xxxx, signum: i0}), s: BigInt({mag: [], signum: 0}), t: BigInt({mag: x0:*[]@xxxx, signum: 1})}}⸩, loop@9⸨digits_ro=LoopRO(EnumerateAllKeys, SaverLoop(SaveElements), True), _eKind=EnumerateAllKeys⸩, RangeIterator(b0, b0, 0)⟩, mMemo_h50@xxxx, null);
 -103: test I13 < 1; T:→ 125
- 104: test Frame1i2x.i0(X7) < I13; T:→ 125
+ 104: test Frame1i1x.i0(X7) < I13; T:→ 125
  105: test I8 isUint8; F:→ 125
  106: dropRef{X9, X10, X12};
- 107: setUint8[](Frame1i2x.x0(X7), iSub(I13, 1), I8);
+ 107: setUint8[](Frame1i1x.x0(X7), iSub(I13, 1), I8);
  108: test X4 == null; T:→ 111
  109: X5 ← newStackEntry(⟦LoopCore.Iterate.nextState ∥ loop=loop@9⸨digits_ro=LoopRO(EnumerateAllKeys, SaverLoop(SaveElements), True), _eKind=EnumerateAllKeys⸩, it=RangeIterator(I14, I1, 0)⟧);
  110: X3 ← TState.fillStackEntry(X0, X4, X5, ⟨loop@9_state⸨digits_rw=LoopRW(Absent, x0:*[]@xxxx), spigot={k: i0, z: {q: BigInt({mag: x0:*[]@xxxx, signum: 1}), r: BigInt({mag: x0:*[]@xxxx, signum: -1}), s: BigInt({mag: [], signum: 0}), t: BigInt({mag: x0:*[]@xxxx, signum: 1})}}⸩⟩, LmMemo_h45@xxxx, X3);
@@ -626,7 +626,7 @@ extract_x1({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
    3: test I5 < 0; T:→ 287
    4: X6 ← null;
    5: X7 ← alloc*[]U32(i0)@xxxx(X0, 1);
-   6: setInt[](Frame1i2x.x0(X7), 0, I5);
+   6: setInt[](Frame1i1x.x0(X7), 0, I5);
    7: [BigInt({mag: x0:*[]@xxxx, signum: i0})] ← multiply_x3(X0, X1, 1, X7, 1); X1 ← stackRest; unwind:→ 285
    8: X7 ← TState.fnResult(X0, 0);
    9: test int[](TState.fnResultBytes(X0, 0), 0) == 1; F:→ 284
@@ -645,97 +645,97 @@ extract_x1({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
   22: test I3 == 1; F:→ 280
   23: test X2 is *[]U32(i0)@xxxx; F:→ 280
   24: test X4 is *[]U32(i0)@xxxx; F:→ 280
-  25: I1 ← Frame1i2x.i0(X2);
-  26: I3 ← Frame1i2x.i0(X4);
+  25: I1 ← Frame1i1x.i0(X2);
+  26: I3 ← Frame1i1x.i0(X4);
   27: test I1 == I3; T:→ 29
   28: test I1 < I3; T:→ 56, F:→ 38
 = 29: test I1 < 1; T:→ 271
   30: I3 ← Math.subtractExact(I1, 1); ArithmeticException:→ 271
-  31: test Frame1i2x.i0(X2) < I1; T:→ 271
-  32: test Frame1i2x.i0(X4) < I1; T:→ 271
-  33: I5 ← int[](Frame1i2x.x0(X2), iShl(iSub(I1, 1), 2));
-  34: I1 ← int[](Frame1i2x.x0(X4), iShl(iSub(I1, 1), 2));
+  31: test Frame1i1x.i0(X2) < I1; T:→ 271
+  32: test Frame1i1x.i0(X4) < I1; T:→ 271
+  33: I5 ← int[](Frame1i1x.x0(X2), iShl(iSub(I1, 1), 2));
+  34: I1 ← int[](Frame1i1x.x0(X4), iShl(iSub(I1, 1), 2));
   35: test I5 == I1; F:→ 37
   36: I1 ← I3; → 29
 - 37: test Integer.toUnsignedLong(I5) < Integer.toUnsignedLong(I1); T:→ 56
-- 38: test Frame1i2x.i0(X4) == 1; F:→ 58
-  39: test Frame1i2x.i0(X4) < 1; T:→ 269
-  40: I1 ← int[](Frame1i2x.x0(X4), 0);
+- 38: test Frame1i1x.i0(X4) == 1; F:→ 58
+  39: test Frame1i1x.i0(X4) < 1; T:→ 269
+  40: I1 ← int[](Frame1i1x.x0(X4), 0);
   41: test Integer.toUnsignedLong(I1) == 1; T:→ 208
-  42: test 2 < Frame1i2x.i0(X2); T:→ 269
-  43: test Frame1i2x.i0(X2) == 1; T:→ 47
-  44: test Frame1i2x.i0(X2) < 2; T:→ 269
-  45: test int[](Frame1i2x.x0(X2), 4) == 1; F:→ 269
+  42: test 2 < Frame1i1x.i0(X2); T:→ 269
+  43: test Frame1i1x.i0(X2) == 1; T:→ 47
+  44: test Frame1i1x.i0(X2) < 2; T:→ 269
+  45: test int[](Frame1i1x.x0(X2), 4) == 1; F:→ 269
   46: I3 ← 1; → 48
 - 47: I3 ← 0;
-- 48: test Frame1i2x.i0(X2) < 1; T:→ 269
-  49: L7 ← Long.divideUnsigned(lAdd(lShl(I3, 32), Integer.toUnsignedLong(int[](Frame1i2x.x0(X2), 0))), Integer.toUnsignedLong(I1));
+- 48: test Frame1i1x.i0(X2) < 1; T:→ 269
+  49: L7 ← Long.divideUnsigned(lAdd(lShl(I3, 32), Integer.toUnsignedLong(int[](Frame1i1x.x0(X2), 0))), Integer.toUnsignedLong(I1));
   50: test toInt(lShr(L7, 32)) == 0; F:→ 269
   51: I1 ← toInt(L7);
   52: test Integer.toUnsignedLong(I1) == 0; T:→ 269
   53: dropRef{X4, X2};
   54: X2 ← alloc*[]U32(i0)@xxxx(X0, 1);
-  55: setInt[](Frame1i2x.x0(X2), 0, I1); → 209
+  55: setInt[](Frame1i1x.x0(X2), 0, I1); → 209
 - 56: dropRef{X4, X2};
   57: X2 ← []; → 209
-- 58: I3 ← Frame1i2x.i0(X4);
-  59: I5 ← Frame1i2x.i0(X2);
+- 58: I3 ← Frame1i1x.i0(X4);
+  59: I5 ← Frame1i1x.i0(X2);
   60: I1 ← Math.subtractExact(I5, I3); ArithmeticException:→ 269
   61: I7 ← Math.addExact(I1, 1); ArithmeticException:→ 269
   62: test I3 < 1; T:→ 269
-  63: test Frame1i2x.i0(X4) < I3; T:→ 269
-  64: I1 ← NumberCore.bitLastOne(int[](Frame1i2x.x0(X4), iShl(iSub(I3, 1), 2)));
+  63: test Frame1i1x.i0(X4) < I3; T:→ 269
+  64: I1 ← NumberCore.bitLastOne(int[](Frame1i1x.x0(X4), iShl(iSub(I3, 1), 2)));
   65: I8 ← Math.subtractExact(31, I1); ArithmeticException:→ 269
   66: test I8 < 32; F:→ 269
   67: test I8 == 0; T:→ 90
   68: I1 ← 0;
   69: X9 ← X4;
   70: I10 ← 1;
-  71: I11 ← Frame1i2x.i0(X4);
+  71: I11 ← Frame1i1x.i0(X4);
   72: addRef{X9};
 = 73: test I11 < I10; T:→ 85
   74: I12 ← Math.addExact(I10, 1); ArithmeticException:→ 263
   75: test I10 < 1; T:→ 263
-  76: test Frame1i2x.i0(X9) < I10; T:→ 263
-  77: test Frame1i2x.i0(X9) < I10; T:→ 263
-  78: I13 ← int[](Frame1i2x.x0(X9), iShl(iSub(I10, 1), 2));
+  76: test Frame1i1x.i0(X9) < I10; T:→ 263
+  77: test Frame1i1x.i0(X9) < I10; T:→ 263
+  78: I13 ← int[](Frame1i1x.x0(X9), iShl(iSub(I10, 1), 2));
   79: I1 ← toInt(Long.rotateLeft(lAdd(lShl(I1, 32), Integer.toUnsignedLong(I13)), I8));
   80: I10 ← iSub(I10, 1);
   81: X9 ← FrameLayout.ensureUnshared(*[]U32(i0)@xxxx, X0, X9);
-  82: setInt[](Frame1i2x.x0(X9), iShl(I10, 2), I1);
+  82: setInt[](Frame1i1x.x0(X9), iShl(I10, 2), I1);
   83: I1 ← I13;
   84: I10 ← I12; → 73
 - 85: test toInt(Long.rotateLeft(lShl(I1, 32), I8)) == 0; F:→ 263
   86: test I8 == 0; T:→ 92
   87: I1 ← 0;
   88: I10 ← 1;
-  89: I11 ← Frame1i2x.i0(X2); → 93
+  89: I11 ← Frame1i1x.i0(X2); → 93
 - 90: X9 ← X4;
   91: addRef{X9};
 - 92: I10 ← 0; → 106
 = 93: test I11 < I10; T:→ 105
   94: I12 ← Math.addExact(I10, 1); ArithmeticException:→ 257
   95: test I10 < 1; T:→ 257
-  96: test Frame1i2x.i0(X2) < I10; T:→ 257
-  97: test Frame1i2x.i0(X2) < I10; T:→ 257
-  98: I13 ← int[](Frame1i2x.x0(X2), iShl(iSub(I10, 1), 2));
+  96: test Frame1i1x.i0(X2) < I10; T:→ 257
+  97: test Frame1i1x.i0(X2) < I10; T:→ 257
+  98: I13 ← int[](Frame1i1x.x0(X2), iShl(iSub(I10, 1), 2));
   99: I1 ← toInt(Long.rotateLeft(lAdd(lShl(I1, 32), Integer.toUnsignedLong(I13)), I8));
  100: I10 ← iSub(I10, 1);
  101: X2 ← FrameLayout.ensureUnshared(*[]U32(i0)@xxxx, X0, X2);
- 102: setInt[](Frame1i2x.x0(X2), iShl(I10, 2), I1);
+ 102: setInt[](Frame1i1x.x0(X2), iShl(I10, 2), I1);
  103: I1 ← I13;
  104: I10 ← I12; → 93
 -105: I10 ← toInt(Long.rotateLeft(lShl(I1, 32), I8));
 -106: test I7 < 0; T:→ 255
  107: test TState.reserveForChange(X0, *[]U32(i0)@xxxx, null, I7) == 0; T:→ 255
  108: X11 ← alloc*[]U32(i0)@xxxx(X0, I7);
- 109: ArrayUtil.bytesFillI(Frame1i2x.x0(X11), 0, I7, 0);
- 110: test Frame1i2x.i0(X9) < I3; T:→ 254
- 111: I12 ← int[](Frame1i2x.x0(X9), iShl(iSub(I3, 1), 2));
+ 109: ArrayUtil.bytesFillI(Frame1i1x.x0(X11), 0, I7, 0);
+ 110: test Frame1i1x.i0(X9) < I3; T:→ 254
+ 111: I12 ← int[](Frame1i1x.x0(X9), iShl(iSub(I3, 1), 2));
  112: I1 ← Math.subtractExact(I3, 1); ArithmeticException:→ 254
  113: test I1 < 1; T:→ 254
- 114: test Frame1i2x.i0(X9) < I1; T:→ 254
- 115: I13 ← int[](Frame1i2x.x0(X9), iShl(iSub(I1, 1), 2));
+ 114: test Frame1i1x.i0(X9) < I1; T:→ 254
+ 115: I13 ← int[](Frame1i1x.x0(X9), iShl(iSub(I1, 1), 2));
  116: I14 ← Math.subtractExact(I7, 1); ArithmeticException:→ 254
  117: test I14 < -1; T:→ 254
  118: I15 ← 0;
@@ -743,19 +743,19 @@ extract_x1({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
  120: I16 ← Math.addExact(I15, 1); ArithmeticException:→ 250
  121: I1 ← Math.subtractExact(I5, I15); ArithmeticException:→ 250
  122: test I1 < 1; T:→ 250
- 123: test Frame1i2x.i0(X2) < I1; T:→ 250
- 124: I1 ← int[](Frame1i2x.x0(X2), iShl(iSub(I1, 1), 2));
+ 123: test Frame1i1x.i0(X2) < I1; T:→ 250
+ 124: I1 ← int[](Frame1i1x.x0(X2), iShl(iSub(I1, 1), 2));
  125: I17 ← Math.subtractExact(I5, I15); ArithmeticException:→ 250
  126: I17 ← Math.subtractExact(I17, 1); ArithmeticException:→ 250
  127: test I17 < 1; T:→ 250
- 128: test Frame1i2x.i0(X2) < I17; T:→ 250
+ 128: test Frame1i1x.i0(X2) < I17; T:→ 250
  129: L18 ← lAdd(lShl(I10, 32), Integer.toUnsignedLong(I1));
  130: L20 ← Integer.toUnsignedLong(I12);
  131: L22 ← Long.divideUnsigned(L18, L20);
  132: test toInt(lShr(L22, 32)) == 0; F:→ 250
  133: I22 ← toInt(L22);
  134: I1 ← toInt(Long.remainderUnsigned(L18, L20));
- 135: I18 ← int[](Frame1i2x.x0(X2), iShl(iSub(I17, 1), 2));
+ 135: I18 ← int[](Frame1i1x.x0(X2), iShl(iSub(I17, 1), 2));
  136: test Integer.toUnsignedLong(toInt(lShr(lMul(Integer.toUnsignedLong(I22), Integer.toUnsignedLong(I13)), 32))) < Integer.toUnsignedLong(I1); F:→ 242
  137: I17 ← 0;
  138: I1 ← 0;
@@ -763,31 +763,31 @@ extract_x1({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
  140: test Integer.toUnsignedLong(I10) == 0; F:→ 243
  141: I19 ← Math.subtractExact(I5, I15); ArithmeticException:→ 243
  142: test I19 < 1; T:→ 243
- 143: test Frame1i2x.i0(X2) < I19; T:→ 243
- 144: I10 ← int[](Frame1i2x.x0(X2), iShl(iSub(I19, 1), 2)); → 185
+ 143: test Frame1i1x.i0(X2) < I19; T:→ 243
+ 144: I10 ← int[](Frame1i1x.x0(X2), iShl(iSub(I19, 1), 2)); → 185
 -145: I19 ← Math.subtractExact(I7, I15); ArithmeticException:→ 243
  146: test I19 == 1; F:→ 243
  147: I1 ← 0;
  148: I17 ← -1;
- 149: I18 ← Frame1i2x.i0(X9);
+ 149: I18 ← Frame1i1x.i0(X9);
 =150: I19 ← iAdd(I17, 1);
  151: test I19 < I18; F:→ 172
- 152: L23 ← lMul(Integer.toUnsignedLong(I22), Integer.toUnsignedLong(int[](Frame1i2x.x0(X9), iShl(I19, 2))));
+ 152: L23 ← lMul(Integer.toUnsignedLong(I22), Integer.toUnsignedLong(int[](Frame1i1x.x0(X9), iShl(I19, 2))));
  153: I21 ← toInt(L23);
  154: L25 ← lAdd(Integer.toUnsignedLong(I21), Integer.toUnsignedLong(I1));
  155: test toInt(lShr(L25, 32)) == 0; F:→ 238
  156: I20 ← iAdd(I19, 1);
  157: test I20 < 1; T:→ 238
- 158: test Frame1i2x.i0(X2) < I20; T:→ 238
- 159: test Frame1i2x.i0(X2) < I20; T:→ 238
+ 158: test Frame1i1x.i0(X2) < I20; T:→ 238
+ 159: test Frame1i1x.i0(X2) < I20; T:→ 238
  160: I1 ← toInt(lShr(L23, 32));
  161: I17 ← toInt(L25);
- 162: L23 ← lSub(Integer.toUnsignedLong(int[](Frame1i2x.x0(X2), iShl(iSub(I20, 1), 2))), Integer.toUnsignedLong(I17));
+ 162: L23 ← lSub(Integer.toUnsignedLong(int[](Frame1i1x.x0(X2), iShl(iSub(I20, 1), 2))), Integer.toUnsignedLong(I17));
  163: I25 ← toInt(L23);
  164: I23 ← toInt(lShr(L23, 32));
  165: I20 ← iSub(I20, 1);
  166: X2 ← FrameLayout.ensureUnshared(*[]U32(i0)@xxxx, X0, X2);
- 167: setInt[](Frame1i2x.x0(X2), iShl(I20, 2), I25);
+ 167: setInt[](Frame1i1x.x0(X2), iShl(I20, 2), I25);
  168: L26 ← Integer.toUnsignedLong(I1);
  169: test toInt(lShr(L26, 32)) == 0; F:→ 233
  170: I1 ← toInt(lSub(Integer.toUnsignedLong(toInt(L26)), Integer.toUnsignedLong(I23)));
@@ -798,28 +798,28 @@ extract_x1({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
  175: I19 ← Math.subtractExact(I7, I15); ArithmeticException:→ 238
  176: test I19 == 1; F:→ 238
  177: test X11 is *[]U32(i0)@xxxx; F:→ 238
- 178: test Frame1i2x.i0(X11) < 1; T:→ 238
+ 178: test Frame1i1x.i0(X11) < 1; T:→ 238
  179: X11 ← FrameLayout.ensureUnshared(*[]U32(i0)@xxxx, X0, X11);
- 180: setInt[](Frame1i2x.x0(X11), 0, I22);
+ 180: setInt[](Frame1i1x.x0(X11), 0, I22);
  181: I1 ← Math.subtractExact(I5, I15); ArithmeticException:→ 231
  182: test I1 < 1; T:→ 231
- 183: test Frame1i2x.i0(X2) < I1; T:→ 231
- 184: I10 ← int[](Frame1i2x.x0(X2), iShl(iSub(I1, 1), 2));
+ 183: test Frame1i1x.i0(X2) < I1; T:→ 231
+ 184: I10 ← int[](Frame1i1x.x0(X2), iShl(iSub(I1, 1), 2));
 -185: I15 ← I16; → 119
 -186: test X11 is *[]U32(i0)@xxxx; F:→ 250
  187: dropRef{X9};
- 188: I5 ← Frame1i2x.i0(X11);
+ 188: I5 ← Frame1i1x.i0(X11);
  189: I1 ← 0;
  190: I7 ← I5;
 =191: test I7 < 1; T:→ 225
  192: I9 ← Math.subtractExact(I7, 1); ArithmeticException:→ 225
- 193: test Frame1i2x.i0(X11) < I7; T:→ 225
- 194: test Integer.toUnsignedLong(int[](Frame1i2x.x0(X11), iShl(iSub(I7, 1), 2))) == 0; F:→ 197
+ 193: test Frame1i1x.i0(X11) < I7; T:→ 225
+ 194: test Integer.toUnsignedLong(int[](Frame1i1x.x0(X11), iShl(iSub(I7, 1), 2))) == 0; F:→ 197
  195: I1 ← 0;
  196: I7 ← I9; → 191
 -197: test I7 == 1; F:→ 225
  198: test 1 < I5; F:→ 205
- 199: I1 ← Frame1i2x.i0(X11);
+ 199: I1 ← Frame1i1x.i0(X11);
  200: test I1 < 1; T:→ 223
  201: dropRef{X4, X2};
  202: I1 ← iSub(I1, 1);
@@ -829,9 +829,9 @@ extract_x1({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
 -206: X2 ← X11;
  207: addRef{X2} dropRef{X11}; → 209
 -208: dropRef{X4};
--209: test Frame1i2x.i0(X2) == 0; T:→ 215
- 210: test Frame1i2x.i0(X2) == 1; F:→ 221
- 211: I1 ← int[](Frame1i2x.x0(X2), 0);
+-209: test Frame1i1x.i0(X2) == 0; T:→ 215
+ 210: test Frame1i1x.i0(X2) == 1; F:→ 221
+ 211: I1 ← int[](Frame1i1x.x0(X2), 0);
  212: test I1 < 0; T:→ 221
  213: dropRef{X2}; → 217
 -214: dropRef{X4, X2}; → 216
@@ -1041,9 +1041,9 @@ multiply_x3(BigInt({mag: x1:*[]@xxxx, signum: i2}), BigInt({mag: x3:*[]@xxxx, si
   3: I6 ← Math.multiplyExact(I2, I4); ArithmeticException:→ 40
   4: test I6 == 0; T:→ 26
   5: test X1 is *[]U32(i0)@xxxx; F:→ 40
-  6: test Frame1i2x.i0(X1) == 1; F:→ 15
-  7: test Frame1i2x.i0(X1) < 1; T:→ 40
-  8: [x0:*[]@xxxx] ← multiplyMagByU32_x5(X0, X3, int[](Frame1i2x.x0(X1), 0)); X2 ← stackRest; unwind:→ 37
+  6: test Frame1i1x.i0(X1) == 1; F:→ 15
+  7: test Frame1i1x.i0(X1) < 1; T:→ 40
+  8: [x0:*[]@xxxx] ← multiplyMagByU32_x5(X0, X3, int[](Frame1i1x.x0(X1), 0)); X2 ← stackRest; unwind:→ 37
   9: dropRef{X1};
  10: X1 ← TState.fnResult(X0, 0);
  11: TState.clearResults(X0);
@@ -1052,9 +1052,9 @@ multiply_x3(BigInt({mag: x1:*[]@xxxx, signum: i2}), BigInt({mag: x3:*[]@xxxx, si
  14: X5 ← TState.fillStackEntry(X0, X2, X3, ⟨BigInt({mag: x0:*[]@xxxx, signum: i0})⟩, mMemo_x@xxxx, null); → 28
 -15: test I4 == 1; F:→ 40
  16: test X3 is *[]U32(i0)@xxxx; F:→ 40
- 17: test Frame1i2x.i0(X3) == 1; F:→ 40
- 18: test Frame1i2x.i0(X3) < 1; T:→ 40
- 19: [x0:*[]@xxxx] ← multiplyMagByU32_x5(X0, X1, int[](Frame1i2x.x0(X3), 0)); X2 ← stackRest; unwind:→ 34
+ 17: test Frame1i1x.i0(X3) == 1; F:→ 40
+ 18: test Frame1i1x.i0(X3) < 1; T:→ 40
+ 19: [x0:*[]@xxxx] ← multiplyMagByU32_x5(X0, X1, int[](Frame1i1x.x0(X3), 0)); X2 ← stackRest; unwind:→ 34
  20: dropRef{X3};
  21: X1 ← TState.fnResult(X0, 0);
  22: TState.clearResults(X0);
@@ -1089,7 +1089,7 @@ add_x4(BigInt({mag: x1:*[]@xxxx, signum: i2}), BigInt({mag: x3:*[]@xxxx, signum:
    5: test I2 == I4; F:→ 55
    6: test X1 is *[]U32(i0)@xxxx; F:→ 122
    7: test X3 is *[]U32(i0)@xxxx; F:→ 122
-   8: test Frame1i2x.i0(X1) < Frame1i2x.i0(X3); T:→ 14
+   8: test Frame1i1x.i0(X1) < Frame1i1x.i0(X3); T:→ 14
    9: X4 ← X1;
   10: addRef{X1}; → 17
 - 11: dropRef{X1};
@@ -1100,25 +1100,25 @@ add_x4(BigInt({mag: x1:*[]@xxxx, signum: i2}), BigInt({mag: x3:*[]@xxxx, signum:
   16: addRef{X3};
 - 17: I6 ← 0;
   18: I7 ← 1;
-  19: I8 ← Frame1i2x.i0(X4);
+  19: I8 ← Frame1i1x.i0(X4);
 = 20: test I8 < I7; T:→ 43
   21: I9 ← Math.addExact(I7, 1); ArithmeticException:→ 117
-  22: test Frame1i2x.i0(X3) < I7; T:→ 28
+  22: test Frame1i1x.i0(X3) < I7; T:→ 28
   23: test I7 < 1; T:→ 117
-  24: test Frame1i2x.i0(X3) < I7; T:→ 117
-  25: L10 ← lAdd(Integer.toUnsignedLong(int[](Frame1i2x.x0(X3), iShl(iSub(I7, 1), 2))), Integer.toUnsignedLong(I6));
+  24: test Frame1i1x.i0(X3) < I7; T:→ 117
+  25: L10 ← lAdd(Integer.toUnsignedLong(int[](Frame1i1x.x0(X3), iShl(iSub(I7, 1), 2))), Integer.toUnsignedLong(I6));
   26: test toInt(lShr(L10, 32)) == 0; F:→ 117
   27: I10 ← toInt(L10); → 30
 - 28: test Integer.toUnsignedLong(I6) == 0; T:→ 42
   29: I10 ← I6;
-- 30: test Frame1i2x.i0(X4) < I7; T:→ 117
-  31: test Frame1i2x.i0(X4) < I7; T:→ 117
-  32: L11 ← lAdd(Integer.toUnsignedLong(int[](Frame1i2x.x0(X4), iShl(iSub(I7, 1), 2))), Integer.toUnsignedLong(I10));
+- 30: test Frame1i1x.i0(X4) < I7; T:→ 117
+  31: test Frame1i1x.i0(X4) < I7; T:→ 117
+  32: L11 ← lAdd(Integer.toUnsignedLong(int[](Frame1i1x.x0(X4), iShl(iSub(I7, 1), 2))), Integer.toUnsignedLong(I10));
   33: I6 ← toInt(L11);
   34: I11 ← toInt(lShr(L11, 32));
   35: I7 ← iSub(I7, 1);
   36: X4 ← FrameLayout.ensureUnshared(*[]U32(i0)@xxxx, X0, X4);
-  37: setInt[](Frame1i2x.x0(X4), iShl(I7, 2), I6);
+  37: setInt[](Frame1i1x.x0(X4), iShl(I7, 2), I6);
   38: L6 ← Integer.toUnsignedLong(I11);
   39: test toInt(lShr(L6, 32)) == 0; F:→ 113
   40: I6 ← toInt(L6);
@@ -1126,13 +1126,13 @@ add_x4(BigInt({mag: x1:*[]@xxxx, signum: i2}), BigInt({mag: x3:*[]@xxxx, signum:
 - 42: test I6 == 0; T:→ 53, F:→ 117
 - 43: test Integer.toUnsignedLong(I6) == 0; T:→ 53
   44: test I6 == 1; F:→ 117
-  45: I9 ← Frame1i2x.i0(X4);
+  45: I9 ← Frame1i1x.i0(X4);
   46: test TState.reserveForChange(X0, *[]U32(i0)@xxxx, X4, iAdd(I9, 1)) == 0; T:→ 117
   47: dropRef{X3};
   48: X3 ← removeRange*[]U32(i0)@xxxx(X0, X4, I9, 0, 1);
-  49: test I9 < Frame1i2x.i0(X3); F:→ 109
+  49: test I9 < Frame1i1x.i0(X3); F:→ 109
   50: dropRef{X1};
-  51: setInt[](Frame1i2x.x0(X3), iShl(I9, 2), 1);
+  51: setInt[](Frame1i1x.x0(X3), iShl(I9, 2), 1);
   52: X1 ← X3; → 94
 - 53: dropRef{X1, X3};
   54: X1 ← X4; → 94
@@ -1140,16 +1140,16 @@ add_x4(BigInt({mag: x1:*[]@xxxx, signum: i2}), BigInt({mag: x3:*[]@xxxx, signum:
   56: test I4 == -1; F:→ 122
   57: test X1 is *[]U32(i0)@xxxx; F:→ 122
   58: test X3 is *[]U32(i0)@xxxx; F:→ 122
-  59: I2 ← Frame1i2x.i0(X1);
-  60: I4 ← Frame1i2x.i0(X3);
+  59: I2 ← Frame1i1x.i0(X1);
+  60: I4 ← Frame1i1x.i0(X3);
   61: test I2 == I4; T:→ 63
   62: test I2 < I4; T:→ 81, F:→ 72
 = 63: test I2 < 1; T:→ 78
   64: I4 ← Math.subtractExact(I2, 1); ArithmeticException:→ 104
-  65: test Frame1i2x.i0(X1) < I2; T:→ 104
-  66: test Frame1i2x.i0(X3) < I2; T:→ 104
-  67: I6 ← int[](Frame1i2x.x0(X1), iShl(iSub(I2, 1), 2));
-  68: I2 ← int[](Frame1i2x.x0(X3), iShl(iSub(I2, 1), 2));
+  65: test Frame1i1x.i0(X1) < I2; T:→ 104
+  66: test Frame1i1x.i0(X3) < I2; T:→ 104
+  67: I6 ← int[](Frame1i1x.x0(X1), iShl(iSub(I2, 1), 2));
+  68: I2 ← int[](Frame1i1x.x0(X3), iShl(iSub(I2, 1), 2));
   69: test I6 == I2; F:→ 71
   70: I2 ← I4; → 63
 - 71: test Integer.toUnsignedLong(I6) < Integer.toUnsignedLong(I2); T:→ 81
@@ -1218,48 +1218,48 @@ multiplyMagByU32_x5(x1:*[]@xxxx, U32(i2)):
   6: test X1 is *[]U32(i0)@xxxx; F:→ 72
   7: I2 ← 0;
   8: I4 ← 1;
-  9: I5 ← Frame1i2x.i0(X1);
+  9: I5 ← Frame1i1x.i0(X1);
 =10: test I5 < I4; T:→ 44
  11: I6 ← Math.addExact(I4, 1); ArithmeticException:→ 67
  12: test I4 < 1; T:→ 67
- 13: test Frame1i2x.i0(X1) < I4; T:→ 67
- 14: test Frame1i2x.i0(X1) < I4; T:→ 67
- 15: I7 ← int[](Frame1i2x.x0(X1), iShl(iSub(I4, 1), 2));
+ 13: test Frame1i1x.i0(X1) < I4; T:→ 67
+ 14: test Frame1i1x.i0(X1) < I4; T:→ 67
+ 15: I7 ← int[](Frame1i1x.x0(X1), iShl(iSub(I4, 1), 2));
  16: I2 ← toInt(Long.rotateLeft(lAdd(lShl(I2, 32), Integer.toUnsignedLong(I7)), I3));
  17: I4 ← iSub(I4, 1);
  18: X1 ← FrameLayout.ensureUnshared(*[]U32(i0)@xxxx, X0, X1);
- 19: setInt[](Frame1i2x.x0(X1), iShl(I4, 2), I2);
+ 19: setInt[](Frame1i1x.x0(X1), iShl(I4, 2), I2);
  20: I2 ← I7;
  21: I4 ← I6; → 10
 -22: test X1 is *[]U32(i0)@xxxx; F:→ 72
  23: I3 ← 0;
  24: I4 ← 1;
- 25: I5 ← Frame1i2x.i0(X1);
+ 25: I5 ← Frame1i1x.i0(X1);
 =26: test I5 < I4; T:→ 45
  27: I6 ← Math.addExact(I4, 1); ArithmeticException:→ 64
  28: test I4 < 1; T:→ 64
- 29: test Frame1i2x.i0(X1) < I4; T:→ 64
- 30: L7 ← lMul(Integer.toUnsignedLong(int[](Frame1i2x.x0(X1), iShl(iSub(I4, 1), 2))), Integer.toUnsignedLong(I2));
+ 29: test Frame1i1x.i0(X1) < I4; T:→ 64
+ 30: L7 ← lMul(Integer.toUnsignedLong(int[](Frame1i1x.x0(X1), iShl(iSub(I4, 1), 2))), Integer.toUnsignedLong(I2));
  31: I9 ← toInt(L7);
  32: L10 ← lAdd(Integer.toUnsignedLong(I9), Integer.toUnsignedLong(I3));
  33: test toInt(lShr(L10, 32)) == 0; F:→ 64
- 34: test Frame1i2x.i0(X1) < I4; T:→ 64
+ 34: test Frame1i1x.i0(X1) < I4; T:→ 64
  35: I3 ← toInt(lShr(L7, 32));
  36: I7 ← toInt(L10);
  37: I4 ← iSub(I4, 1);
  38: X1 ← FrameLayout.ensureUnshared(*[]U32(i0)@xxxx, X0, X1);
- 39: setInt[](Frame1i2x.x0(X1), iShl(I4, 2), I7);
+ 39: setInt[](Frame1i1x.x0(X1), iShl(I4, 2), I7);
  40: L10 ← Integer.toUnsignedLong(I3);
  41: test toInt(lShr(L10, 32)) == 0; F:→ 60
  42: I3 ← toInt(L10);
  43: I4 ← I6; → 26
 -44: I3 ← toInt(Long.rotateLeft(lShl(I2, 32), I3));
 -45: test Integer.toUnsignedLong(I3) == 0; T:→ 51
- 46: I2 ← Frame1i2x.i0(X1);
+ 46: I2 ← Frame1i1x.i0(X1);
  47: test TState.reserveForChange(X0, *[]U32(i0)@xxxx, X1, iAdd(I2, 1)) == 0; T:→ 58
  48: X1 ← removeRange*[]U32(i0)@xxxx(X0, X1, I2, 0, 1);
- 49: test I2 < Frame1i2x.i0(X1); F:→ 54
- 50: setInt[](Frame1i2x.x0(X1), iShl(I2, 2), I3);
+ 49: test I2 < Frame1i1x.i0(X1); F:→ 54
+ 50: setInt[](Frame1i1x.x0(X1), iShl(I2, 2), I3);
 -51: TState.setResultTemplates(X0, [x0:*[]@xxxx]);
  52: setObject[](TState.fnResults(X0, 1), 0, X1);
  53: return
@@ -1292,39 +1292,39 @@ subtractMags_x6(x1:*[]@xxxx, x2:*[]@xxxx):
   2: test X1 is *[]U32(i0)@xxxx; F:→ 64
   3: I3 ← 0;
   4: I4 ← 1;
-  5: I5 ← Frame1i2x.i0(X1);
+  5: I5 ← Frame1i1x.i0(X1);
 = 6: test I5 < I4; T:→ 27
   7: I6 ← Math.addExact(I4, 1); ArithmeticException:→ 61
   8: test X2 is *[]U32(i0)@xxxx; F:→ 61
-  9: test Frame1i2x.i0(X2) < I4; T:→ 15
+  9: test Frame1i1x.i0(X2) < I4; T:→ 15
  10: test I4 < 1; T:→ 61
- 11: test Frame1i2x.i0(X2) < I4; T:→ 61
- 12: L7 ← lAdd(Integer.toUnsignedLong(int[](Frame1i2x.x0(X2), iShl(iSub(I4, 1), 2))), Integer.toUnsignedLong(I3));
+ 11: test Frame1i1x.i0(X2) < I4; T:→ 61
+ 12: L7 ← lAdd(Integer.toUnsignedLong(int[](Frame1i1x.x0(X2), iShl(iSub(I4, 1), 2))), Integer.toUnsignedLong(I3));
  13: test toInt(lShr(L7, 32)) == 0; F:→ 61
  14: I7 ← toInt(L7); → 17
 -15: test Integer.toUnsignedLong(I3) == 0; T:→ 28
  16: I7 ← I3;
--17: test Frame1i2x.i0(X1) < I4; T:→ 61
- 18: test Frame1i2x.i0(X1) < I4; T:→ 61
- 19: L7 ← lSub(Integer.toUnsignedLong(int[](Frame1i2x.x0(X1), iShl(iSub(I4, 1), 2))), Integer.toUnsignedLong(I7));
+-17: test Frame1i1x.i0(X1) < I4; T:→ 61
+ 18: test Frame1i1x.i0(X1) < I4; T:→ 61
+ 19: L7 ← lSub(Integer.toUnsignedLong(int[](Frame1i1x.x0(X1), iShl(iSub(I4, 1), 2))), Integer.toUnsignedLong(I7));
  20: I3 ← toInt(L7);
  21: I7 ← toInt(lShr(L7, 32));
  22: I4 ← iSub(I4, 1);
  23: X1 ← FrameLayout.ensureUnshared(*[]U32(i0)@xxxx, X0, X1);
- 24: setInt[](Frame1i2x.x0(X1), iShl(I4, 2), I3);
+ 24: setInt[](Frame1i1x.x0(X1), iShl(I4, 2), I3);
  25: I3 ← toInt(lSub(0, Integer.toUnsignedLong(I7)));
  26: I4 ← I6; → 6
 -27: test I3 == 0; T:→ 29, F:→ 61
 -28: test I3 == 0; F:→ 61
 -29: dropRef{X2};
- 30: I3 ← Frame1i2x.i0(X1);
+ 30: I3 ← Frame1i1x.i0(X1);
  31: I4 ← 0;
  32: I2 ← 0;
  33: I5 ← I3;
 =34: test I5 < 1; T:→ 56
  35: I6 ← Math.subtractExact(I5, 1); ArithmeticException:→ 56
- 36: test Frame1i2x.i0(X1) < I5; T:→ 56
- 37: test Integer.toUnsignedLong(int[](Frame1i2x.x0(X1), iShl(iSub(I5, 1), 2))) == 0; F:→ 41
+ 36: test Frame1i1x.i0(X1) < I5; T:→ 56
+ 37: test Integer.toUnsignedLong(int[](Frame1i1x.x0(X1), iShl(iSub(I5, 1), 2))) == 0; F:→ 41
  38: I2 ← 0;
  39: I4 ← 0;
  40: I5 ← I6; → 34
@@ -1335,7 +1335,7 @@ subtractMags_x6(x1:*[]@xxxx, x2:*[]@xxxx):
  45: I6 ← Math.addExact(I4, 1); ArithmeticException:→ 56
  46: test 0 < I6; F:→ 56
  47: I6 ← iSub(I6, 1);
- 48: I7 ← Frame1i2x.i0(X1);
+ 48: I7 ← Frame1i1x.i0(X1);
  49: test I7 < I6; T:→ 56
  50: I2 ← iSub(I7, I6);
  51: test I2 == 0; T:→ 53
@@ -1357,5 +1357,5 @@ subtractMags_x6(x1:*[]@xxxx, x2:*[]@xxxx):
  67: TState.setUnwoundFrom(X0, target:subtractMags_x6);
  68: return
 ---
-allocated=23126920/69911, peak=17849
+allocated=22758336/69901, peak=17633
 */

@@ -103,8 +103,8 @@ function potentialEnergy(b1, b2) =
 simulate_x0(x1:*[]@xxxx, i2):
    1: CodeGenTarget.incrementCallCount(target:simulate_x0);
    2: X3 ← null;
-   3: [d0] ← energy_x1(X0, addRef(X1)); X4 ← stackRest; unwind:→ 151
-   4: D5 ← double[](TState.fnResultBytes(X0, 0), 0);
+   3: [d4] ← energy_x1(X0, addRef(X1)); X4 ← stackRest; unwind:→ 151
+   4: D5 ← double[](TState.fnResultBytes(X0, 0), 4);
    5: TState.clearResultTemplates(X0);
    6: test X4 == null; T:→ 9
    7: addRef(X1); X3 ← newStackEntry(⟦n_body.r8t+6:8_0 e0 = energy(state) ∥ state=X1, nSteps=I2⟧);
@@ -114,22 +114,22 @@ simulate_x0(x1:*[]@xxxx, i2):
 = 11: test I2 < I4; T:→ 113
   12: I7 ← Math.addExact(I4, 1); ArithmeticException:→ 145
   13: test X1 is *[]{mass: d0, pos: [d1, d2, d3], v: [d4, d5, d6]}@xxxx; F:→ 145
-  14: I8 ← Frame1i8x.i0(X1);
+  14: I8 ← Frame1i1x.i0(X1);
   15: I9 ← Math.subtractExact(I8, 1); ArithmeticException:→ 145
   16: test I9 < 0; T:→ 145
   17: I4 ← 1;
 = 18: test I9 < I4; T:→ 82
   19: I10 ← Math.addExact(I4, 1); ArithmeticException:→ 32
   20: test I4 < 1; T:→ 32
-  21: test Frame1i8x.i0(X1) < I4; T:→ 32
+  21: test Frame1i1x.i0(X1) < I4; T:→ 32
   22: I23 ← iSub(I4, 1);
-  23: D11 ← double[](Frame1i8x.x0(X1), iShl(I23, 3));
-  24: D13 ← double[](Frame1i8x.x1(X1), iShl(I23, 3));
-  25: D15 ← double[](Frame1i8x.x2(X1), iShl(I23, 3));
-  26: D17 ← double[](Frame1i8x.x3(X1), iShl(I23, 3));
-  27: D19 ← double[](Frame1i8x.x4(X1), iShl(I23, 3));
-  28: D21 ← double[](Frame1i8x.x5(X1), iShl(I23, 3));
-  29: D23 ← double[](Frame1i8x.x6(X1), iShl(I23, 3));
+  23: D11 ← double[](Object[](Frame1i1x.x0(X1), 0), iShl(I23, 3));
+  24: D13 ← double[](Object[](Frame1i1x.x0(X1), 1), iShl(I23, 3));
+  25: D15 ← double[](Object[](Frame1i1x.x0(X1), 2), iShl(I23, 3));
+  26: D17 ← double[](Object[](Frame1i1x.x0(X1), 3), iShl(I23, 3));
+  27: D19 ← double[](Object[](Frame1i1x.x0(X1), 4), iShl(I23, 3));
+  28: D21 ← double[](Object[](Frame1i1x.x0(X1), 5), iShl(I23, 3));
+  29: D23 ← double[](Object[](Frame1i1x.x0(X1), 6), iShl(I23, 3));
   30: I25 ← Math.addExact(I4, 1); ArithmeticException:→ 32
   31: test lAdd(I8, 1) < I25; F:→ 34
 - 32: X10 ← newStackEntry(⟦LoopCore.Iterate.afterNextState ∥ state=loop@53_state⸨state=X1⸩, loop=loop@53⸨n=I8, dt=0.01⸩, it=RangeIterator(I4, I9, None)⟧);
@@ -137,15 +137,15 @@ simulate_x0(x1:*[]@xxxx, i2):
 = 34: test I8 < I25; T:→ 71
   35: I26 ← Math.addExact(I25, 1); ArithmeticException:→ 134
   36: test I25 < 1; T:→ 134
-  37: test Frame1i8x.i0(X1) < I25; T:→ 134
+  37: test Frame1i1x.i0(X1) < I25; T:→ 134
   38: I25 ← iSub(I25, 1);
-  39: D27 ← double[](Frame1i8x.x0(X1), iShl(I25, 3));
-  40: D29 ← double[](Frame1i8x.x1(X1), iShl(I25, 3));
-  41: D31 ← double[](Frame1i8x.x2(X1), iShl(I25, 3));
-  42: D33 ← double[](Frame1i8x.x3(X1), iShl(I25, 3));
-  43: D35 ← double[](Frame1i8x.x4(X1), iShl(I25, 3));
-  44: D37 ← double[](Frame1i8x.x5(X1), iShl(I25, 3));
-  45: D39 ← double[](Frame1i8x.x6(X1), iShl(I25, 3));
+  39: D27 ← double[](Object[](Frame1i1x.x0(X1), 0), iShl(I25, 3));
+  40: D29 ← double[](Object[](Frame1i1x.x0(X1), 1), iShl(I25, 3));
+  41: D31 ← double[](Object[](Frame1i1x.x0(X1), 2), iShl(I25, 3));
+  42: D33 ← double[](Object[](Frame1i1x.x0(X1), 3), iShl(I25, 3));
+  43: D35 ← double[](Object[](Frame1i1x.x0(X1), 4), iShl(I25, 3));
+  44: D37 ← double[](Object[](Frame1i1x.x0(X1), 5), iShl(I25, 3));
+  45: D39 ← double[](Object[](Frame1i1x.x0(X1), 6), iShl(I25, 3));
   46: X1 ← FrameLayout.ensureUnshared(*[]{mass: d0, pos: [d1, d2, d3], v: [d4, d5, d6]}@xxxx, X0, X1);
   47: D41 ← dSub(D29, D13);
   48: D43 ← dSub(D31, D15);
@@ -163,66 +163,66 @@ simulate_x0(x1:*[]@xxxx, i2):
   60: D35 ← dSub(D35, dMul(dSub(D29, D13), D41));
   61: D37 ← dSub(D37, dMul(dSub(D31, D15), D41));
   62: D39 ← dSub(D39, dMul(dSub(D33, D17), D41));
-  63: setDouble[](Frame1i8x.x0(X1), iShl(I25, 3), D27);
-  64: setDouble[](Frame1i8x.x1(X1), iShl(I25, 3), D29);
-  65: setDouble[](Frame1i8x.x2(X1), iShl(I25, 3), D31);
-  66: setDouble[](Frame1i8x.x3(X1), iShl(I25, 3), D33);
-  67: setDouble[](Frame1i8x.x4(X1), iShl(I25, 3), D35);
-  68: setDouble[](Frame1i8x.x5(X1), iShl(I25, 3), D37);
-  69: setDouble[](Frame1i8x.x6(X1), iShl(I25, 3), D39);
+  63: setDouble[](Object[](Frame1i1x.x0(X1), 0), iShl(I25, 3), D27);
+  64: setDouble[](Object[](Frame1i1x.x0(X1), 1), iShl(I25, 3), D29);
+  65: setDouble[](Object[](Frame1i1x.x0(X1), 2), iShl(I25, 3), D31);
+  66: setDouble[](Object[](Frame1i1x.x0(X1), 3), iShl(I25, 3), D33);
+  67: setDouble[](Object[](Frame1i1x.x0(X1), 4), iShl(I25, 3), D35);
+  68: setDouble[](Object[](Frame1i1x.x0(X1), 5), iShl(I25, 3), D37);
+  69: setDouble[](Object[](Frame1i1x.x0(X1), 6), iShl(I25, 3), D39);
   70: I25 ← I26; → 34
-- 71: test Frame1i8x.i0(X1) < I4; T:→ 134
+- 71: test Frame1i1x.i0(X1) < I4; T:→ 134
   72: I4 ← iSub(I4, 1);
   73: X1 ← FrameLayout.ensureUnshared(*[]{mass: d0, pos: [d1, d2, d3], v: [d4, d5, d6]}@xxxx, X0, X1);
-  74: setDouble[](Frame1i8x.x0(X1), iShl(I4, 3), D11);
-  75: setDouble[](Frame1i8x.x1(X1), iShl(I4, 3), D13);
-  76: setDouble[](Frame1i8x.x2(X1), iShl(I4, 3), D15);
-  77: setDouble[](Frame1i8x.x3(X1), iShl(I4, 3), D17);
-  78: setDouble[](Frame1i8x.x4(X1), iShl(I4, 3), D19);
-  79: setDouble[](Frame1i8x.x5(X1), iShl(I4, 3), D21);
-  80: setDouble[](Frame1i8x.x6(X1), iShl(I4, 3), D23);
+  74: setDouble[](Object[](Frame1i1x.x0(X1), 0), iShl(I4, 3), D11);
+  75: setDouble[](Object[](Frame1i1x.x0(X1), 1), iShl(I4, 3), D13);
+  76: setDouble[](Object[](Frame1i1x.x0(X1), 2), iShl(I4, 3), D15);
+  77: setDouble[](Object[](Frame1i1x.x0(X1), 3), iShl(I4, 3), D17);
+  78: setDouble[](Object[](Frame1i1x.x0(X1), 4), iShl(I4, 3), D19);
+  79: setDouble[](Object[](Frame1i1x.x0(X1), 5), iShl(I4, 3), D21);
+  80: setDouble[](Object[](Frame1i1x.x0(X1), 6), iShl(I4, 3), D23);
   81: I4 ← I10; → 18
 - 82: I4 ← 1;
 = 83: test I8 < I4; T:→ 112
   84: I9 ← Math.addExact(I4, 1); ArithmeticException:→ 127
   85: test I4 < 1; T:→ 127
-  86: test Frame1i8x.i0(X1) < I4; T:→ 127
-  87: test Frame1i8x.i0(X1) < I4; T:→ 127
+  86: test Frame1i1x.i0(X1) < I4; T:→ 127
+  87: test Frame1i1x.i0(X1) < I4; T:→ 127
   88: I10 ← iSub(I4, 1);
-  89: D11 ← dMul(0.01, double[](Frame1i8x.x4(X1), iShl(I10, 3)));
-  90: D13 ← dMul(0.01, double[](Frame1i8x.x5(X1), iShl(I10, 3)));
-  91: D15 ← dMul(0.01, double[](Frame1i8x.x6(X1), iShl(I10, 3)));
+  89: D11 ← dMul(0.01, double[](Object[](Frame1i1x.x0(X1), 4), iShl(I10, 3)));
+  90: D13 ← dMul(0.01, double[](Object[](Frame1i1x.x0(X1), 5), iShl(I10, 3)));
+  91: D15 ← dMul(0.01, double[](Object[](Frame1i1x.x0(X1), 6), iShl(I10, 3)));
   92: I4 ← iSub(I4, 1);
-  93: D17 ← double[](Frame1i8x.x0(X1), iShl(I4, 3));
-  94: D19 ← double[](Frame1i8x.x1(X1), iShl(I4, 3));
-  95: D21 ← double[](Frame1i8x.x2(X1), iShl(I4, 3));
-  96: D23 ← double[](Frame1i8x.x3(X1), iShl(I4, 3));
-  97: D25 ← double[](Frame1i8x.x4(X1), iShl(I4, 3));
-  98: D27 ← double[](Frame1i8x.x5(X1), iShl(I4, 3));
-  99: D29 ← double[](Frame1i8x.x6(X1), iShl(I4, 3));
+  93: D17 ← double[](Object[](Frame1i1x.x0(X1), 0), iShl(I4, 3));
+  94: D19 ← double[](Object[](Frame1i1x.x0(X1), 1), iShl(I4, 3));
+  95: D21 ← double[](Object[](Frame1i1x.x0(X1), 2), iShl(I4, 3));
+  96: D23 ← double[](Object[](Frame1i1x.x0(X1), 3), iShl(I4, 3));
+  97: D25 ← double[](Object[](Frame1i1x.x0(X1), 4), iShl(I4, 3));
+  98: D27 ← double[](Object[](Frame1i1x.x0(X1), 5), iShl(I4, 3));
+  99: D29 ← double[](Object[](Frame1i1x.x0(X1), 6), iShl(I4, 3));
  100: X1 ← FrameLayout.ensureUnshared(*[]{mass: d0, pos: [d1, d2, d3], v: [d4, d5, d6]}@xxxx, X0, X1);
  101: D10 ← dAdd(D19, D11);
  102: D12 ← dAdd(D21, D13);
  103: D14 ← dAdd(D23, D15);
- 104: setDouble[](Frame1i8x.x0(X1), iShl(I4, 3), D17);
- 105: setDouble[](Frame1i8x.x1(X1), iShl(I4, 3), D10);
- 106: setDouble[](Frame1i8x.x2(X1), iShl(I4, 3), D12);
- 107: setDouble[](Frame1i8x.x3(X1), iShl(I4, 3), D14);
- 108: setDouble[](Frame1i8x.x4(X1), iShl(I4, 3), D25);
- 109: setDouble[](Frame1i8x.x5(X1), iShl(I4, 3), D27);
- 110: setDouble[](Frame1i8x.x6(X1), iShl(I4, 3), D29);
+ 104: setDouble[](Object[](Frame1i1x.x0(X1), 0), iShl(I4, 3), D17);
+ 105: setDouble[](Object[](Frame1i1x.x0(X1), 1), iShl(I4, 3), D10);
+ 106: setDouble[](Object[](Frame1i1x.x0(X1), 2), iShl(I4, 3), D12);
+ 107: setDouble[](Object[](Frame1i1x.x0(X1), 3), iShl(I4, 3), D14);
+ 108: setDouble[](Object[](Frame1i1x.x0(X1), 4), iShl(I4, 3), D25);
+ 109: setDouble[](Object[](Frame1i1x.x0(X1), 5), iShl(I4, 3), D27);
+ 110: setDouble[](Object[](Frame1i1x.x0(X1), 6), iShl(I4, 3), D29);
  111: I4 ← I9; → 83
 -112: I4 ← I7; → 11
--113: [d0] ← energy_x1(X0, X1); X4 ← stackRest; unwind:→ 125
- 114: D7 ← double[](TState.fnResultBytes(X0, 0), 0);
+-113: [d4] ← energy_x1(X0, X1); X4 ← stackRest; unwind:→ 125
+ 114: D7 ← double[](TState.fnResultBytes(X0, 0), 4);
  115: TState.clearResultTemplates(X0);
  116: test X4 == null; T:→ 119
  117: X1 ← newStackEntry(⟦n_body.r8t+6:13_4 e1 = energy(state) ∥ e0=D5⟧);
  118: X3 ← TState.fillStackEntry(X0, X4, X1, ⟨[d0, d0]⟩, mMemo_x@xxxx, X3);
--119: TState.setResultTemplates(X0, [[d0, d8]]);
- 120: X1 ← TState.fnResultBytes(X0, 16);
- 121: setDouble[](X1, 0, D5);
- 122: setDouble[](X1, 8, D7);
+-119: TState.setResultTemplates(X0, [[d4, d12]]);
+ 120: X1 ← TState.fnResultBytes(X0, 20);
+ 121: setDouble[](X1, 4, D5);
+ 122: setDouble[](X1, 12, D7);
  123: TState.setStackRest(X0, X3);
  124: return
 -125: X1 ← newStackEntry(⟦n_body.r8t+6:13_4 e1 = energy(state) ∥ e0=D5⟧);
@@ -262,25 +262,25 @@ energy_x1(x1:*[]@xxxx):
   2: test X1 is *[]{mass: d0, pos: [d1, d2, d3], v: [d4, d5, d6]}@xxxx; F:→ 64
   3: D2 ← 0;
   4: I4 ← -1;
-  5: I5 ← Frame1i8x.i0(X1);
+  5: I5 ← Frame1i1x.i0(X1);
 = 6: I6 ← iAdd(I4, 1);
   7: test I6 < I5; F:→ 49
-  8: D7 ← double[](Frame1i8x.x0(X1), iShl(I6, 3));
-  9: D9 ← double[](Frame1i8x.x1(X1), iShl(I6, 3));
- 10: D11 ← double[](Frame1i8x.x2(X1), iShl(I6, 3));
- 11: D13 ← double[](Frame1i8x.x3(X1), iShl(I6, 3));
- 12: D15 ← double[](Frame1i8x.x4(X1), iShl(I6, 3));
- 13: D17 ← double[](Frame1i8x.x5(X1), iShl(I6, 3));
- 14: D19 ← double[](Frame1i8x.x6(X1), iShl(I6, 3));
+  8: D7 ← double[](Object[](Frame1i1x.x0(X1), 0), iShl(I6, 3));
+  9: D9 ← double[](Object[](Frame1i1x.x0(X1), 1), iShl(I6, 3));
+ 10: D11 ← double[](Object[](Frame1i1x.x0(X1), 2), iShl(I6, 3));
+ 11: D13 ← double[](Object[](Frame1i1x.x0(X1), 3), iShl(I6, 3));
+ 12: D15 ← double[](Object[](Frame1i1x.x0(X1), 4), iShl(I6, 3));
+ 13: D17 ← double[](Object[](Frame1i1x.x0(X1), 5), iShl(I6, 3));
+ 14: D19 ← double[](Object[](Frame1i1x.x0(X1), 6), iShl(I6, 3));
  15: I21 ← iAdd(I6, 1);
  16: D22 ← dAdd(D2, dMul(dMul(0.5, D7), dAdd(dAdd(dMul(D15, D15), dMul(D17, D17)), dMul(D19, D19))));
  17: I24 ← Math.addExact(I21, 1); ArithmeticException:→ 24
  18: test 0 < I24; F:→ 24
- 19: I25 ← Frame1i8x.i0(X1);
+ 19: I25 ← Frame1i1x.i0(X1);
  20: I26 ← iAdd(iSub(I25, I24), 1);
  21: test I26 < 0; T:→ 24
  22: test I26 < I25; T:→ 26
- 23: test Frame1i8x.i0(X1) == 0; T:→ 29
+ 23: test Frame1i1x.i0(X1) == 0; T:→ 29
 -24: X6 ← newStackEntry(⟦LoopCore.Iterate.afterNextState ∥ state=loop@80_state⸨e_rw=LoopRW(Absent, D2)⸩, loop=TransformedLoop(ArrayAccessor(X1, EnumerateWithKeys), loop@80⸨e_ro=LoopRO(EnumerateValues, Sum(0), True), state=X1⸩), it=SimpleRangeIterator(I4, I5)⟧);
  25: X1 ← TState.fillStackEntry(X0, null, X6, ⟨loop@80_state⸨e_rw=LoopRW(Absent, d0)⸩⟩, lmMemo_h46@xxxx, null); → 62
 -26: test I26 == 0; T:→ 29
@@ -293,22 +293,22 @@ energy_x1(x1:*[]@xxxx):
  33: test I26 < I25; T:→ 53
  34: I27 ← iSub(iAdd(I24, I25), 1);
  35: test I27 < 1; T:→ 53
- 36: test Frame1i8x.i0(X1) < I27; T:→ 53
+ 36: test Frame1i1x.i0(X1) < I27; T:→ 53
  37: I27 ← iSub(I27, 1);
- 38: D28 ← dSub(D9, double[](Frame1i8x.x1(X1), iShl(I27, 3)));
- 39: D30 ← dSub(D11, double[](Frame1i8x.x2(X1), iShl(I27, 3)));
- 40: D32 ← dSub(D13, double[](Frame1i8x.x3(X1), iShl(I27, 3)));
+ 38: D28 ← dSub(D9, double[](Object[](Frame1i1x.x0(X1), 1), iShl(I27, 3)));
+ 39: D30 ← dSub(D11, double[](Object[](Frame1i1x.x0(X1), 2), iShl(I27, 3)));
+ 40: D32 ← dSub(D13, double[](Object[](Frame1i1x.x0(X1), 3), iShl(I27, 3)));
  41: D28 ← Math.sqrt(dAdd(dAdd(dMul(D28, D28), dMul(D30, D30)), dMul(D32, D32)));
  42: test Double.isNaN(D28) != 0; T:→ 53
- 43: D27 ← dDiv(dMul(D7, double[](Frame1i8x.x0(X1), iShl(I27, 3))), D28);
+ 43: D27 ← dDiv(dMul(D7, double[](Object[](Frame1i1x.x0(X1), 0), iShl(I27, 3))), D28);
  44: test Double.isNaN(D27) != 0; T:→ 53
  45: D2 ← dAdd(D2, D27);
  46: I4 ← I25; → 30
 -47: D2 ← dAdd(D22, dNeg(D2));
  48: I4 ← I6; → 6
 -49: dropRef{X1};
- 50: TState.setResultTemplates(X0, [d0]);
- 51: setDouble[](TState.fnResultBytes(X0, 8), 0, D2);
+ 50: TState.setResultTemplates(X0, [d4]);
+ 51: setDouble[](TState.fnResultBytes(X0, 12), 4, D2);
  52: return
 -53: addRef(X1); X25 ← newStackEntry(⟦LoopCore.Iterate.afterNextState ∥ state=D2, loop=TransformedLoop(`element:2:.#`(SubMatrix(X1, [I24], [0], [I26])), TransformedLoop(iLambda@84:11⸨body={mass: D7, pos: [D9, D11, D13], v: [D15, D17, D19]}⸩, Sum(0))), it=BaseIterator(EnumerateValues, [I4], [I26])⟧);
  54: X2 ← TState.fillStackEntry(X0, null, X25, ⟨d0⟩, lmMemo_h51@xxxx, null);
@@ -327,5 +327,5 @@ energy_x1(x1:*[]@xxxx):
  67: TState.setUnwoundFrom(X0, target:energy_x1);
  68: return
 ---
-allocated=43336/1606, peak=96
+allocated=40136/1604, peak=96
 */

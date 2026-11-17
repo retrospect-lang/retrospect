@@ -94,4 +94,26 @@ public interface Allocator {
 
   /// Like UNCOUNTED, except that [#recordAlloc] calls [RefCounted#setTransient].
   public Allocator TRANSIENT = trivialAllocator(true);
+
+  /// If `x` is refCounted, increments its refCount and returns it. If `x` is a `byte[]`, allocates
+  /// a new `byte[]` of the same size, initializes it to match `x`, and returns the copy. If `x` is
+  /// an `Object[]`, allocates a new `Object[]` of the same size, initializes it to match `x` using
+  /// a recursive call to `duplicate()` for each element, and returns the copy. Otherwise just
+  /// returns `x`.
+  @RC.Out
+  static Object duplicate(Object x, Allocator allocator) {
+    if (x instanceof byte[] bytes) {
+      byte[] result = allocator.allocByteArray(bytes.length);
+      System.arraycopy(bytes, 0, result, 0, bytes.length);
+      return result;
+    } else if (x instanceof Object[] objs) {
+      Object[] result = allocator.allocObjectArray(objs.length);
+      for (int i = 0; i < objs.length; i++) {
+        result[i] = duplicate(objs[i], allocator);
+      }
+      return result;
+    }
+    RefCounted.addRef(x);
+    return x;
+  }
 }

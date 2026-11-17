@@ -172,7 +172,7 @@ class Coordinator {
     // Waiting to construct the replacement until after we've acquired the Coordinator lock
     // increases the chances of lock contention but avoids a lot of complexity (and possible
     // wasted work) if two threads race to replace the same object (especially with shared arrays).
-    Frame.LayoutOrReplacement layoutOrReplacement = old.layoutOrReplacement;
+    Object layoutOrReplacement = old.layoutOrReplacement;
     if (layoutOrReplacement instanceof Frame.Replacement) {
       // Someone has already replaced this Frame; follow the replacement link(s) and see if the
       // most recent replacement is up-to-date.

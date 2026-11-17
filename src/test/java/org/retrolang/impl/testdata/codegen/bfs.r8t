@@ -96,30 +96,30 @@ bfs_x0(ReshapedArray([i1, i2], x3:*[]@xxxx), [i4, i5], [i6, i7]):
    4: I8 ← Math.multiplyExact(I1, I2); ArithmeticException:→ 193
    5: test TState.reserveForChange(X0, *[]b0⸨0:[b1, b2]; 1:None⸩@xxxx, null, I8) == 0; T:→ 193
    6: X9 ← alloc*[]b0⸨0:[b1, b2]; 1:None⸩@xxxx(X0, I8);
-   7: ArrayUtil.bytesFillB(Frame1i4x.x0(X9), 0, I8, 1);
+   7: ArrayUtil.bytesFillB(Frame1i1x.x0(X9), 0, I8, 1);
    8: test 0 < I4; F:→ 192
    9: test I1 < I4; T:→ 192
   10: test 0 < I5; F:→ 192
   11: test I2 < I5; T:→ 192
   12: I8 ← Math.addExact(Math.multiplyExact(iSub(I4, 1), I2), iSub(I5, 1)); ArithmeticException:→ 192
   13: test I8 < 0; T:→ 192
-  14: test I8 < Frame1i4x.i0(X9); F:→ 192
-  15: setUint8[](Frame1i4x.x0(X9), I8, 0);
+  14: test I8 < Frame1i1x.i0(X9); F:→ 192
+  15: setUint8[](Frame1i1x.x0(X9), I8, 0);
   16: test I4 isUint8; F:→ 192
-  17: setUint8[](Frame1i4x.x1(X9), I8, I4);
+  17: setUint8[](Frame1i2x.x1(X9), I8, I4);
   18: test I5 isUint8; F:→ 192
-  19: setUint8[](Frame1i4x.x2(X9), I8, I5);
+  19: setUint8[](Frame1i3x.x2(X9), I8, I5);
   20: X8 ← alloc*[][b0, b1]@xxxx(X0, 1);
-  21: setUint8[](Frame1i2x.x0(X8), 0, I4);
+  21: setUint8[](Frame1i1x.x0(X8), 0, I4);
   22: setUint8[](Frame1i2x.x1(X8), 0, I5); → 24
 = 23: test X8 is *[][b0, b1]@xxxx; F:→ 189
-- 24: test Frame1i2x.i0(X8) == 0; T:→ 189
+- 24: test Frame1i1x.i0(X8) == 0; T:→ 189
   25: X11 ← [];
   26: I10 ← -1;
-  27: I12 ← Frame1i2x.i0(X8);
+  27: I12 ← Frame1i1x.i0(X8);
 = 28: I13 ← iAdd(I10, 1);
   29: test I13 < I12; F:→ 80
-  30: I10 ← uint8[](Frame1i2x.x0(X8), I13);
+  30: I10 ← uint8[](Frame1i1x.x0(X8), I13);
   31: I14 ← uint8[](Frame1i2x.x1(X8), I13);
   32: test I10 == I6; F:→ 34
   33: test I14 == I7; T:→ 118
@@ -148,68 +148,68 @@ bfs_x0(ReshapedArray([i1, i2], x3:*[]@xxxx), [i4, i5], [i6, i7]):
   56: I19 ← Math.addExact(Math.multiplyExact(iSub(I17, 1), I2), iSub(I18, 1)); ArithmeticException:→ 164
   57: I19 ← iAdd(I19, 1);
   58: test I19 < 1; T:→ 164
-  59: test Frame1i4x.i0(X9) < I19; T:→ 164
-  60: test uint8[](Frame1i4x.x0(X9), iSub(I19, 1)) 1 (< 2); F:→ 78
+  59: test Frame1i1x.i0(X9) < I19; T:→ 164
+  60: test uint8[](Frame1i1x.x0(X9), iSub(I19, 1)) 1 (< 2); F:→ 78
   61: test X3 is *[]b0@xxxx; F:→ 164
   62: test I1 < I17; T:→ 164
   63: test I2 < I18; T:→ 164
   64: I19 ← Math.addExact(Math.multiplyExact(iSub(I17, 1), I2), iSub(I18, 1)); ArithmeticException:→ 164
   65: I19 ← iAdd(I19, 1);
   66: test I19 < 1; T:→ 164
-  67: test Frame1i2x.i0(X3) < I19; T:→ 164
-  68: test uint8[](Frame1i2x.x0(X3), iSub(I19, 1)) == 1; F:→ 78
-  69: I19 ← Frame1i4x.i0(X11);
+  67: test Frame1i1x.i0(X3) < I19; T:→ 164
+  68: test uint8[](Frame1i1x.x0(X3), iSub(I19, 1)) == 1; F:→ 78
+  69: I19 ← Frame1i1x.i0(X11);
   70: test TState.reserveForChange(X0, *[][[b0, b1], [b2, b3]]@xxxx, X11, iAdd(I19, 1)) == 0; T:→ 164
   71: test I17 isUint8; F:→ 164
   72: test I18 isUint8; F:→ 164
   73: X11 ← removeRange*[][[b0, b1], [b2, b3]]@xxxx(X0, X11, I19, 0, 1);
-  74: setUint8[](Frame1i4x.x0(X11), I19, I10);
-  75: setUint8[](Frame1i4x.x1(X11), I19, I14);
-  76: setUint8[](Frame1i4x.x2(X11), I19, I17);
-  77: setUint8[](Frame1i4x.x3(X11), I19, I18);
+  74: setUint8[](Object[](Frame1i1x.x0(X11), 0), I19, I10);
+  75: setUint8[](Object[](Frame1i1x.x0(X11), 1), I19, I14);
+  76: setUint8[](Object[](Frame1i1x.x0(X11), 2), I19, I17);
+  77: setUint8[](Object[](Frame1i1x.x0(X11), 3), I19, I18);
 - 78: I15 ← I16; → 35
 - 79: I10 ← I13; → 28
 - 80: test X11 is *[][[b0, b1], [b2, b3]]@xxxx; F:→ 182
   81: dropRef{X8};
   82: X8 ← [];
   83: I10 ← -1;
-  84: I12 ← Frame1i4x.i0(X11);
+  84: I12 ← Frame1i1x.i0(X11);
 = 85: I13 ← iAdd(I10, 1);
   86: test I13 < I12; F:→ 117
   87: test X9 is *[]b0⸨0:[b1, b2]; 1:None⸩@xxxx; F:→ 161
-  88: I16 ← uint8[](Frame1i4x.x2(X11), I13);
+  88: I16 ← uint8[](Object[](Frame1i1x.x0(X11), 2), I13);
   89: test 0 < I16; F:→ 161
   90: test I1 < I16; T:→ 161
-  91: I17 ← uint8[](Frame1i4x.x3(X11), I13);
+  91: I17 ← uint8[](Object[](Frame1i1x.x0(X11), 3), I13);
   92: test 0 < I17; F:→ 161
   93: test I2 < I17; T:→ 161
-  94: I14 ← uint8[](Frame1i4x.x0(X11), I13);
-  95: I15 ← uint8[](Frame1i4x.x1(X11), I13);
+  94: I14 ← uint8[](Object[](Frame1i1x.x0(X11), 0), I13);
+  95: I15 ← uint8[](Object[](Frame1i1x.x0(X11), 1), I13);
   96: I18 ← Math.addExact(Math.multiplyExact(iSub(I16, 1), I2), iSub(I17, 1)); ArithmeticException:→ 161
   97: I18 ← iAdd(I18, 1);
   98: test I18 < 1; T:→ 161
-  99: test Frame1i4x.i0(X9) < I18; T:→ 161
- 100: test uint8[](Frame1i4x.x0(X9), iSub(I18, 1)) 1 (< 2); F:→ 116
+  99: test Frame1i1x.i0(X9) < I18; T:→ 161
+ 100: test uint8[](Frame1i1x.x0(X9), iSub(I18, 1)) 1 (< 2); F:→ 116
  101: test I1 < I16; T:→ 161
  102: test I2 < I17; T:→ 161
  103: I18 ← Math.addExact(Math.multiplyExact(iSub(I16, 1), I2), iSub(I17, 1)); ArithmeticException:→ 161
  104: test I18 < 0; T:→ 161
- 105: test I18 < Frame1i4x.i0(X9); F:→ 161
+ 105: test I18 < Frame1i1x.i0(X9); F:→ 161
  106: X9 ← FrameLayout.ensureUnshared(*[]b0⸨0:[b1, b2]; 1:None⸩@xxxx, X0, X9);
- 107: setUint8[](Frame1i4x.x0(X9), I18, 0);
- 108: setUint8[](Frame1i4x.x1(X9), I18, I14);
- 109: setUint8[](Frame1i4x.x2(X9), I18, I15);
- 110: I10 ← Frame1i2x.i0(X8);
+ 107: setUint8[](Frame1i1x.x0(X9), I18, 0);
+ 108: setUint8[](Frame1i2x.x1(X9), I18, I14);
+ 109: setUint8[](Frame1i3x.x2(X9), I18, I15);
+ 110: I10 ← Frame1i1x.i0(X8);
  111: test TState.reserveForChange(X0, *[][b0, b1]@xxxx, X8, iAdd(I10, 1)) == 0; T:→ 156
  112: X8 ← removeRange*[][b0, b1]@xxxx(X0, X8, I10, 0, 1);
- 113: test I10 < Frame1i2x.i0(X8); F:→ 151
- 114: setUint8[](Frame1i2x.x0(X8), I10, I16);
+ 113: test I10 < Frame1i1x.i0(X8); F:→ 151
+ 114: setUint8[](Frame1i1x.x0(X8), I10, I16);
  115: setUint8[](Frame1i2x.x1(X8), I10, I17);
 -116: I10 ← I13; → 85
 -117: dropRef{X11}; → 23
 -118: dropRef{X11};
  119: X11 ← alloc*[][b0, b1]@xxxx(X0, 1);
- 120: setUint8[](Frame1i2x.x0(X11), 0, I10);
+ 120: setUint8[](Frame1i1x.x0(X11), 0, I10);
  121: setUint8[](Frame1i2x.x1(X11), 0, I14);
 =122: test X9 is *[]b0⸨0:[b1, b2]; 1:None⸩@xxxx; F:→ 176
  123: test 0 < I10; F:→ 176
@@ -219,18 +219,18 @@ bfs_x0(ReshapedArray([i1, i2], x3:*[]@xxxx), [i4, i5], [i6, i7]):
  127: I15 ← Math.addExact(Math.multiplyExact(iSub(I10, 1), I2), iSub(I14, 1)); ArithmeticException:→ 176
  128: I15 ← iAdd(I15, 1);
  129: test I15 < 1; T:→ 176
- 130: test Frame1i4x.i0(X9) < I15; T:→ 176
+ 130: test Frame1i1x.i0(X9) < I15; T:→ 176
  131: I17 ← iSub(I15, 1);
- 132: I15 ← uint8[](Frame1i4x.x0(X9), I17);
- 133: test uint8[](Frame1i4x.x0(X9), I17) == 0; T:→ 136
+ 132: I15 ← uint8[](Frame1i1x.x0(X9), I17);
+ 133: test uint8[](Frame1i1x.x0(X9), I17) == 0; T:→ 136
  134: I16 ← 0;
  135: I17 ← 0; → 138
--136: I16 ← uint8[](Frame1i4x.x1(X9), I17);
- 137: I17 ← uint8[](Frame1i4x.x2(X9), I17);
+-136: I16 ← uint8[](Frame1i2x.x1(X9), I17);
+ 137: I17 ← uint8[](Frame1i3x.x2(X9), I17);
 -138: test I15 == 0; F:→ 176
  139: X11 ← removeRange*[][b0, b1]@xxxx(X0, X11, 0, 0, 1);
- 140: test 0 < Frame1i2x.i0(X11); F:→ 169
- 141: setUint8[](Frame1i2x.x0(X11), 0, I16);
+ 140: test 0 < Frame1i1x.i0(X11); F:→ 169
+ 141: setUint8[](Frame1i1x.x0(X11), 0, I16);
  142: setUint8[](Frame1i2x.x1(X11), 0, I17);
  143: test I16 == I4; F:→ 145
  144: test I17 == I5; T:→ 147
@@ -288,5 +288,5 @@ bfs_x0(ReshapedArray([i1, i2], x3:*[]@xxxx), [i4, i5], [i6, i7]):
  196: TState.setUnwoundFrom(X0, target:bfs_x0);
  197: return
 ---
-allocated=21024/711, peak=6208
+allocated=20064/727, peak=5784
 */

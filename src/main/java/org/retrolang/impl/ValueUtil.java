@@ -80,13 +80,13 @@ public class ValueUtil {
     // that could hold any of the elements.
     TemplateBuilder elementBuilder;
     if (baseType == Core.VARRAY) {
-      elementBuilder = layout.template().toBuilder();
+      elementBuilder = layout.template.toBuilder();
     } else if (!(array instanceof RValue)) {
       // Picking an element from a constant array.
       elementBuilder = Template.EMPTY.addElements(array);
     } else {
       // t is either a Compound or a RefVar with a RecordLayout
-      Template.Compound compound = (Template.Compound) (layout == null ? t : layout.template());
+      Template.Compound compound = (Template.Compound) (layout == null ? t : layout.template);
       elementBuilder = compound.mergeElementsInto(Template.EMPTY);
     }
     int registerStart = codeGen.cb.numRegisters();
@@ -101,7 +101,7 @@ public class ValueUtil {
             codeGen.materialize(
                 Op.SUBTRACT_INTS.result(indexCV, CodeValue.of(firstIndex)), int.class);
       }
-      CopyPlan plan = CopyPlan.create(layout.template(), result, false);
+      CopyPlan plan = CopyPlan.create(layout.template, result, false);
       plan = CopyOptimizer.toRegisters(plan, registerStart, registerEnd, result);
       ((VArrayLayout) layout).copyFrom(arrayCV, indexCV).emit(codeGen, plan, codeGen.escapeLink());
     } else {
@@ -641,8 +641,8 @@ public class ValueUtil {
       // need to test that each newElement fits *before* we expand array.
       CodeGen codeGen = tstate.codeGen();
       Template elementTemplate = vLayout.template;
-      for (int i = 0; i < newElements.length; i++) {
-        Template newTemplate = RValue.toTemplate(newElements[i]);
+      for (Value newElement : newElements) {
+        Template newTemplate = RValue.toTemplate(newElement);
         if (!newTemplate.toBuilder()
             .isSubsetOf(elementTemplate.toBuilder(), TemplateBuilder.TestOption.DROP_TO_BE_SET)) {
           // Try copying this element into the varray's template, but with an emitter that doesn't
@@ -821,7 +821,7 @@ public class ValueUtil {
     int inSize = array.baseType().size();
     CodeValue sizeDelta = Op.SUBTRACT_INTS.result(addSize, removeSize);
     CodeValue newSize = Op.ADD_INTS.result(Const.of(inSize), sizeDelta);
-    Register result = codeGen.cb.newRegister(resultLayout.frameClass.javaClass);
+    Register result = codeGen.cb.newRegister(resultLayout.frameAccess.frameClass().javaClass());
     codeGen.emitSet(result, layout.emitAlloc(codeGen, newSize));
     int stop = (keepPrefix instanceof Const) ? keepPrefix.iValue() : -1;
     CodeValue cvResume = Op.ADD_INTS.result(keepPrefix, removeSize);

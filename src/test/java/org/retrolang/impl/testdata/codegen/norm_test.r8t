@@ -42,15 +42,15 @@ normTest_x0(i1):
  22: I7 ← Math.addExact(6, I3); ArithmeticException:→ 57
  23: I8 ← Math.addExact(I3, I1); ArithmeticException:→ 57
  24: test I7 < 1; T:→ 57
- 25: test Frame1i2x.i0(X2) < I7; T:→ 57
- 26: setInt[](Frame1i2x.x0(X2), iShl(iSub(I7, 1), 2), I8);
+ 25: test Frame1i1x.i0(X2) < I7; T:→ 57
+ 26: setInt[](Frame1i1x.x0(X2), iShl(iSub(I7, 1), 2), I8);
  27: I3 ← I6; → 20
 -28: I3 ← 0;
  29: I6 ← -1;
- 30: I7 ← Frame1i2x.i0(X2);
+ 30: I7 ← Frame1i1x.i0(X2);
 =31: I8 ← iAdd(I6, 1);
  32: test I8 < I7; F:→ 38
- 33: I9 ← int[](Frame1i2x.x0(X2), iShl(I8, 2));
+ 33: I9 ← int[](Frame1i1x.x0(X2), iShl(I8, 2));
  34: I9 ← Math.multiplyExact(I9, I9); ArithmeticException:→ 51
  35: I9 ← Math.addExact(I3, I9); ArithmeticException:→ 51
  36: I3 ← I9;
@@ -62,11 +62,11 @@ normTest_x0(i1):
  42: D10 ← Math.sqrt(dAdd(dMul(D10, D10), 0.16000000000000003));
  43: test Double.isNaN(D10) != 0; T:→ 51
  44: dropRef{X2};
- 45: TState.setResultTemplates(X0, [[d0, d8, d16]]);
- 46: X1 ← TState.fnResultBytes(X0, 24);
- 47: setDouble[](X1, 0, D4);
- 48: setDouble[](X1, 8, D8);
- 49: setDouble[](X1, 16, D10);
+ 45: TState.setResultTemplates(X0, [[d4, d12, d20]]);
+ 46: X1 ← TState.fnResultBytes(X0, 28);
+ 47: setDouble[](X1, 4, D4);
+ 48: setDouble[](X1, 12, D8);
+ 49: setDouble[](X1, 20, D10);
  50: return
 -51: X8 ← newStackEntry(⟦LoopCore.Iterate.afterNextState ∥ state=I3, loop=TransformedLoop(ArrayAccessor(X2, EnumerateValues), TransformedLoop(lambda@15:30, Sum(0))), it=SimpleRangeIterator(I6, I7)⟧);
  52: X2 ← TState.fillStackEntry(X0, null, X8, ⟨b0⟩, LmMemo_17@xxxx, null);
@@ -92,5 +92,5 @@ normTest_x0(i1):
  72: TState.setUnwoundFrom(X0, target:normTest_x0);
  73: return
 ---
-allocated=288/10, peak=128
+allocated=264/10, peak=120
 */

@@ -31,6 +31,6 @@ return primes
   5: iterate_r2 (2)
   6: iterateUnbounded_r3 (1)
 ---
-allocated=57656/2122, peak=304
+allocated=54320/2122, peak=344
 $0 = *[]i0
 */

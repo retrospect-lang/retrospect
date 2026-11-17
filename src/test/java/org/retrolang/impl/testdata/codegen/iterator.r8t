@@ -25,11 +25,11 @@ function next(it=, loop) {
 ---
 firstTwo_x0(WithKeysMatrix([d1, d2, d3])):
  1: CodeGenTarget.incrementCallCount(target:firstTwo_x0);
- 2: TState.setResultTemplates(X0, [{first: [[1], d0], second: [[2], d8]}]);
- 3: X5 ← TState.fnResultBytes(X0, 16);
- 4: setDouble[](X5, 0, D1);
- 5: setDouble[](X5, 8, D3);
+ 2: TState.setResultTemplates(X0, [{first: [[1], d4], second: [[2], d12]}]);
+ 3: X5 ← TState.fnResultBytes(X0, 20);
+ 4: setDouble[](X5, 4, D1);
+ 5: setDouble[](X5, 12, D3);
  6: return
 ---
-allocated=680/28, peak=432
+allocated=672/28, peak=432
 */

@@ -10,7 +10,7 @@ return { both, left, right }
 /* RUN () RETURNS
 {both: [1, 4, 9], left: [0.25, 0.5, 0.75], right: [5, 6, 7]}
 ---
-allocated=8256/307, peak=296
+allocated=7648/307, peak=264
 */
 
 a = 0..2
@@ -24,7 +24,7 @@ return [lt, le, le2, ne]
 /* RUN () RETURNS
 [[True, True, False], [True, True, True], [False, False, True], [False, True, True]]
 ---
-allocated=12896/483, peak=280
+allocated=11928/480, peak=248
 */
 
 a = 1..3
@@ -37,7 +37,7 @@ return { array1, array2, array3, array4 }
 /* RUN () RETURNS
 {array1: [[1], [2], [3]], array2: [[1, 5], [2, 5], [3, 5]], array3: [[1, 1], [2, 2], [3, 3]], array4: [[6, 1, 1], [6, 2, 2], [6, 3, 3]]}
 ---
-allocated=11096/412, peak=880
+allocated=10264/412, peak=824
 */
 
 a = 1..3
@@ -49,7 +49,7 @@ return { struct1, struct2, struct3 }
 /* RUN () RETURNS
 {struct1: [{a: 1}, {a: 2}, {a: 3}], struct2: [{a: 7, b: 1}, {a: 7, b: 2}, {a: 7, b: 3}], struct3: [{a: 1, b: 1}, {a: 2, b: 2}, {a: 3, b: 3}]}
 ---
-allocated=8328/310, peak=656
+allocated=7720/310, peak=624
 */
 
 a = [1, 2, 3]
@@ -64,7 +64,7 @@ return { fn1, fn2, fn3, fn4, fn5 }
 /* RUN () RETURNS
 {fn1: [1, 2, 3], fn2: [0, 1, 1], fn3: [2, 1, 0], fn4: [1, 1, 1], fn5: [[2, 2, 3], [1, 4, 3], [1, 2, 8]]}
 ---
-allocated=18960/709, peak=512
+allocated=17560/709, peak=440
 */
 
 a = [[0, 1], [2, 3], [4, 5, 6]]
@@ -77,7 +77,7 @@ return { pipe, test1, test2 }
 /* RUN () RETURNS
 {pipe: [1, 5, 15], test1: False, test2: True}
 ---
-allocated=11792/434, peak=112
+allocated=10792/431, peak=96
 $0 = *[]b0
 */
 
@@ -91,7 +91,7 @@ return { r1, r2, r3 }
 /* RUN () RETURNS
 {r1: [Range(2, 1), Range(2, 2), Range(2, 3)], r2: [Range(1, 2), Range(2, 3), Range(3, 4)], r3: [Range(1, 2), Range(2, 3), Range(3, 4)]}
 ---
-allocated=10248/386, peak=656
+allocated=9584/386, peak=624
 */
 
 a = matrix([2, 3], 4..9)
@@ -103,7 +103,7 @@ return [b, c]
 /* RUN () RETURNS
 [[7, 8], [5, 9]]
 ---
-allocated=7360/282, peak=144
+allocated=6880/278, peak=144
 */
 
 a = [4, 6, 5, 4]
@@ -155,5 +155,5 @@ function find(x, array) {
             ⟦distribute.r8t+108:2_1 _a0 = find(_a1, a)⟧
 ⟦distribute.r8t+108:6_0 trace ∥ x=4, array=[4, 6, 5, 4]⟧
 ---
-allocated=11560/424, peak=2688
+allocated=10744/420, peak=2656
 */

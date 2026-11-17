@@ -23,8 +23,8 @@ tenthPower_x0(i1):
   3: I2 ← Math.multiplyExact(I2, I2); ArithmeticException:→ 9
   4: I2 ← Math.multiplyExact(I1, I2); ArithmeticException:→ 9
   5: D1 ← dMul(I2, I2);
-  6: TState.setResultTemplates(X0, [d0]);
-  7: setDouble[](TState.fnResultBytes(X0, 8), 0, D1);
+  6: TState.setResultTemplates(X0, [d4]);
+  7: setDouble[](TState.fnResultBytes(X0, 12), 4, D1);
   8: return
 - 9: X2 ← newStackEntry(⟦int_overflow_2.r8t+2:7_0 _t0 = fifthPower(x) ∥ x=I1⟧);
  10: X1 ← TState.fillStackEntry(X0, null, X2, ⟨d0⟩, mMemo_x@xxxx, null);
@@ -32,5 +32,5 @@ tenthPower_x0(i1):
  12: TState.setUnwoundFrom(X0, target:tenthPower_x0);
  13: return
 ---
-allocated=200/8, peak=96
+allocated=192/8, peak=96
 */

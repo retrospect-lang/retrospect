@@ -484,7 +484,7 @@ public abstract class TemplateBuilder {
       TestOption recursiveOption;
       if (other instanceof RefVar.ForFrame rv) {
         FrameLayout layout = rv.frameLayout();
-        recursiveTemplate = layout.template().toBuilder();
+        recursiveTemplate = layout.template.toBuilder();
         // We're going to compare against the layout's template, not the original template,
         // so discard ToBeSet and revert to the default treatment of NumVars.
         recursiveOption = TestOption.DROP_TO_BE_SET;

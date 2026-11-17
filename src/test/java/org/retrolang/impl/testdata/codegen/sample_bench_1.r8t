@@ -108,56 +108,56 @@ cgtest_x0(i1):
   28: D28 ← dSub(I25, 0.5);
   29: D30 ← dSub(I26, 0.5);
   30: X27 ← null;
-  31: [d0] ← at_x1(X0, D28, D30, D5, D7, D3); X19 ← stackRest; unwind:→ 222
-  32: D32 ← double[](TState.fnResultBytes(X0, 0), 0);
+  31: [d4] ← at_x1(X0, D28, D30, D5, D7, D3); X19 ← stackRest; unwind:→ 222
+  32: D32 ← double[](TState.fnResultBytes(X0, 0), 4);
   33: TState.clearResultTemplates(X0);
   34: test X19 == null; T:→ 39
   35: X19 ← TState.fillStackEntry(X0, X19, ⟦CollectionCore.AtTransformed.afterAt⟧, ⟨d0⟩, mMemo_5@xxxx, null);
   36: test X19 == null; T:→ 39
   37: X27 ← newStackEntry(⟦sample_bench_1.r8t+2:41_0 b0 = at(f, "b0") ∥ f=TransformedCollection({b0: lambda@29:11⸨xc=D5, yc=D7, scale=D3⸩, b1: lambda@29:11⸨xc=D9, yc=D11, scale=D3⸩, b2: lambda@29:11⸨xc=D13, yc=D15, scale=D3⸩}, lambda@39:40⸨xy=[D28, D30]⸩), centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55]]⟧);
   38: X27 ← TState.fillStackEntry(X0, X19, X27, ⟨{b0: d0, b1: d0, b2: d0, class: b0}⟩, mMemo_h62@xxxx, null);
-- 39: [d0] ← at_x1(X0, D28, D30, D9, D11, D3); X19 ← stackRest; unwind:→ 219
-  40: D34 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 39: [d4] ← at_x1(X0, D28, D30, D9, D11, D3); X19 ← stackRest; unwind:→ 219
+  40: D34 ← double[](TState.fnResultBytes(X0, 0), 4);
   41: TState.clearResultTemplates(X0);
   42: test X19 == null; T:→ 47
   43: X19 ← TState.fillStackEntry(X0, X19, ⟦CollectionCore.AtTransformed.afterAt⟧, ⟨d0⟩, mMemo_5@xxxx, null);
   44: test X19 == null; T:→ 47
   45: X36 ← newStackEntry(⟦sample_bench_1.r8t+2:42_1 b1 = at(f, "b1") ∥ f=TransformedCollection({b0: lambda@29:11⸨xc=D5, yc=D7, scale=D3⸩, b1: lambda@29:11⸨xc=D9, yc=D11, scale=D3⸩, b2: lambda@29:11⸨xc=D13, yc=D15, scale=D3⸩}, lambda@39:40⸨xy=[D28, D30]⸩), centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55]], b0=D32⟧);
   46: X27 ← TState.fillStackEntry(X0, X19, X36, ⟨{b0: d0, b1: d0, b2: d0, class: b0}⟩, mMemo_h62@xxxx, X27);
-- 47: [d0] ← at_x1(X0, D28, D30, D13, D15, D3); X19 ← stackRest; unwind:→ 216
-  48: D28 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 47: [d4] ← at_x1(X0, D28, D30, D13, D15, D3); X19 ← stackRest; unwind:→ 216
+  48: D28 ← double[](TState.fnResultBytes(X0, 0), 4);
   49: TState.clearResultTemplates(X0);
   50: test X19 == null; T:→ 55
   51: X19 ← TState.fillStackEntry(X0, X19, ⟦CollectionCore.AtTransformed.afterAt⟧, ⟨d0⟩, mMemo_5@xxxx, null);
   52: test X19 == null; T:→ 55
   53: X30 ← newStackEntry(⟦sample_bench_1.r8t+2:43_2 b2 = at(f, "b2") ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55]], b0=D32, b1=D34⟧);
   54: X27 ← TState.fillStackEntry(X0, X19, X30, ⟨{b0: d0, b1: d0, b2: d0, class: b0}⟩, mMemo_h62@xxxx, X27);
-- 55: [d0] ← dist_x2(X0, D32, D34, D28, 0, 0, 0); X19 ← stackRest; unwind:→ 214
-  56: D30 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 55: [d4] ← dist_x2(X0, D32, D34, D28, 0, 0, 0); X19 ← stackRest; unwind:→ 214
+  56: D30 ← double[](TState.fnResultBytes(X0, 0), 4);
   57: TState.clearResultTemplates(X0);
   58: test X19 == null; T:→ 61
   59: X36 ← newStackEntry(⟦sample_bench_1.r8t+2:51_5 _t0 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55]], b0=D32, b1=D34, b2=D28, pt=[D32, D34, D28]⟧);
   60: X27 ← TState.fillStackEntry(X0, X19, X36, ⟨{b0: d0, b1: d0, b2: d0, class: b0}⟩, mMemo_h62@xxxx, X27);
-- 61: [d0] ← dist_x2(X0, D32, D34, D28, 0.6, 0, 0); X19 ← stackRest; unwind:→ 212
-  62: D36 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 61: [d4] ← dist_x2(X0, D32, D34, D28, 0.6, 0, 0); X19 ← stackRest; unwind:→ 212
+  62: D36 ← double[](TState.fnResultBytes(X0, 0), 4);
   63: TState.clearResultTemplates(X0);
   64: test X19 == null; T:→ 67
   65: X38 ← newStackEntry(⟦sample_bench_1.r8t+2:51_7 _t1 = dist(pt, _t1) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55]], b0=D32, b1=D34, b2=D28, pt=[D32, D34, D28], _t0=D30⟧);
   66: X27 ← TState.fillStackEntry(X0, X19, X38, ⟨{b0: d0, b1: d0, b2: d0, class: b0}⟩, mMemo_h62@xxxx, X27);
-- 67: [d0] ← dist_x2(X0, D32, D34, D28, 0, 0.6, 0); X19 ← stackRest; unwind:→ 210
-  68: D38 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 67: [d4] ← dist_x2(X0, D32, D34, D28, 0, 0.6, 0); X19 ← stackRest; unwind:→ 210
+  68: D38 ← double[](TState.fnResultBytes(X0, 0), 4);
   69: TState.clearResultTemplates(X0);
   70: test X19 == null; T:→ 73
   71: X40 ← newStackEntry(⟦sample_bench_1.r8t+2:51_9 _t2 = dist(pt, _t2) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55]], b0=D32, b1=D34, b2=D28, pt=[D32, D34, D28], _t0=D30, _t1=D36⟧);
   72: X27 ← TState.fillStackEntry(X0, X19, X40, ⟨{b0: d0, b1: d0, b2: d0, class: b0}⟩, mMemo_h62@xxxx, X27);
-- 73: [d0] ← dist_x2(X0, D32, D34, D28, 0, 0, 0.6); X19 ← stackRest; unwind:→ 208
-  74: D40 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 73: [d4] ← dist_x2(X0, D32, D34, D28, 0, 0, 0.6); X19 ← stackRest; unwind:→ 208
+  74: D40 ← double[](TState.fnResultBytes(X0, 0), 4);
   75: TState.clearResultTemplates(X0);
   76: test X19 == null; T:→ 79
   77: X42 ← newStackEntry(⟦sample_bench_1.r8t+2:51_11 _t3 = dist(pt, _t3) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55]], b0=D32, b1=D34, b2=D28, pt=[D32, D34, D28], _t0=D30, _t1=D36, _t2=D38⟧);
   78: X27 ← TState.fillStackEntry(X0, X19, X42, ⟨{b0: d0, b1: d0, b2: d0, class: b0}⟩, mMemo_h62@xxxx, X27);
-- 79: [d0] ← dist_x2(X0, D32, D34, D28, 0.55, 0.55, 0.55); X19 ← stackRest; unwind:→ 206
-  80: D42 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 79: [d4] ← dist_x2(X0, D32, D34, D28, 0.55, 0.55, 0.55); X19 ← stackRest; unwind:→ 206
+  80: D42 ← double[](TState.fnResultBytes(X0, 0), 4);
   81: TState.clearResultTemplates(X0);
   82: test X19 == null; T:→ 85
   83: X44 ← newStackEntry(⟦sample_bench_1.r8t+2:51_13 _t4 = dist(pt, _t4) ∥ b0=D32, b1=D34, b2=D28, _t0=D30, _t1=D36, _t2=D38, _t3=D40⟧);
@@ -330,8 +330,8 @@ at_x1(lambda@39:40⸨xy=[d1, d2]⸩, lambda@29:11⸨xc=d3, yc=d4, scale=d5⸩):
   7: test Double.isNaN(D11) != 0; T:→ 13
   8: D11 ← dDiv(1, dAdd(D11, 1));
   9: test Double.isNaN(D11) != 0; T:→ 13
- 10: TState.setResultTemplates(X0, [d0]);
- 11: setDouble[](TState.fnResultBytes(X0, 8), 0, D11);
+ 10: TState.setResultTemplates(X0, [d4]);
+ 11: setDouble[](TState.fnResultBytes(X0, 12), 4, D11);
  12: return
 -13: X11 ← newStackEntry(⟦sample_bench_1.r8t+2:39_0 xy = unlambda@39:40(_self) ∥ _self=lambda@39:40⸨xy=[D1, D3]⸩, b=lambda@29:11⸨xc=D5, yc=D7, scale=D9⸩⟧);
  14: X1 ← TState.fillStackEntry(X0, null, X11, ⟨d0⟩, mMemo_x@xxxx, null);
@@ -345,9 +345,9 @@ dist_x2([d1, d2, d3], [d4, d5, d6]):
  3: D3 ← dSub(D9, D3);
  4: D5 ← dSub(D11, D5);
  5: D1 ← dAdd(dAdd(dMul(D1, D1), dMul(D3, D3)), dMul(D5, D5));
- 6: TState.setResultTemplates(X0, [d0]);
- 7: setDouble[](TState.fnResultBytes(X0, 8), 0, D1);
+ 6: TState.setResultTemplates(X0, [d4]);
+ 7: setDouble[](TState.fnResultBytes(X0, 12), 4, D1);
  8: return
 ---
-allocated=1584/56, peak=184
+allocated=1480/56, peak=136
 */

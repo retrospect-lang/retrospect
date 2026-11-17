@@ -24,7 +24,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.JUnit4;
-import org.retrolang.code.ValueInfo.BinaryOps;
 import org.retrolang.code.ValueInfo.IntRange;
 import org.retrolang.util.Bits;
 
@@ -53,7 +52,7 @@ public class LinkInfoTest {
   public void setup() {
     // Initialize a new CodeBuilder with one int arg, some additional int and double registers,
     // and two nested loops.
-    cb = new CodeBuilder(new BinaryOps());
+    cb = new CodeBuilder();
     unioner = new LinkInfo.Unioner(cb);
     i0 = cb.newArg(int.class);
     i1 = cb.newRegister(int.class);

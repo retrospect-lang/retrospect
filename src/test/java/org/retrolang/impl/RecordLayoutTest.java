@@ -37,7 +37,7 @@ public class RecordLayoutTest {
   public void permutationsWithOffset() {
     // Allocates NumVars with different encodings in all possible orders, and verifies that the
     // results are as expected.
-    VarAllocator allocator = RecordLayout.VarAllocator.newWithOffsetDoubles();
+    VarAllocator allocator = new RecordLayout.VarAllocator(4);
     tryAllOrders(
         allocator, 8, 3, 2, result -> assertThat(result.toString()).isEqualTo("36b-36i-36d-0x"));
   }
@@ -46,7 +46,7 @@ public class RecordLayoutTest {
   public void permutationsAligned() {
     // Allocates NumVars with different encodings in all possible orders, and verifies that the
     // results are as expected.
-    VarAllocator allocator = RecordLayout.VarAllocator.newWithAlignedDoubles();
+    VarAllocator allocator = new RecordLayout.VarAllocator(0);
     tryAllOrders(
         allocator, 8, 2, 2, result -> assertThat(result.toString()).isEqualTo("32b-32i-32d-0x"));
   }
@@ -55,7 +55,7 @@ public class RecordLayoutTest {
   public void permutationsNoBytes() {
     // Allocates NumVars with different encodings in all possible orders, and verifies that the
     // results are as expected.
-    VarAllocator allocator = RecordLayout.VarAllocator.newWithAlignedDoubles().setUpgradeSubInts();
+    VarAllocator allocator = new RecordLayout.VarAllocator(0).setUpgradeSubInts();
     tryAllOrders(
         allocator, 2, 2, 2, result -> assertThat(result.toString()).isEqualTo("32i-32d-0x"));
   }
@@ -95,9 +95,9 @@ public class RecordLayoutTest {
                 arrayOf(NumVar.UINT8, NumVar.UINT8, NumVar.UINT8)),
             new Template.Union(NumVar.UINT8, null, NumVar.FLOAT64, Core.NONE.asTemplate));
 
-    assertThat(dst.toBuilder().build(RecordLayout.VarAllocator.newWithOffsetDoubles()).toString())
+    assertThat(dst.toBuilder().build(new RecordLayout.VarAllocator(4)).toString())
         .isEqualTo("[b0⸨0:i4; 1:[b1, b2, b3]⸩, b8⸨0:d12; 1:None⸩]");
-    assertThat(dst.toBuilder().build(RecordLayout.VarAllocator.newWithAlignedDoubles()).toString())
+    assertThat(dst.toBuilder().build(new RecordLayout.VarAllocator(0)).toString())
         .isEqualTo("[b0⸨0:i4; 1:[b1, b2, b3]⸩, b8⸨0:d16; 1:None⸩]");
   }
 }

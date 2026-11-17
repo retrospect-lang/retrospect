@@ -32,5 +32,5 @@ factorial_x0(i1):
  24: TState.setUnwoundFrom(X0, target:factorial_x0);
  25: return
 ---
-allocated=96/4, peak=24
+allocated=88/4, peak=16
 */

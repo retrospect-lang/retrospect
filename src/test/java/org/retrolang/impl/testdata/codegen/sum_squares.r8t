@@ -17,8 +17,8 @@ sumSquares_x0(Range(i1, i2)):
   5: I6 ← Math.multiplyExact(I1, I1); ArithmeticException:→ 11
   6: D3 ← dAdd(D3, I6);
   7: I1 ← I5; → 3
-- 8: TState.setResultTemplates(X0, [d0]);
-  9: setDouble[](TState.fnResultBytes(X0, 8), 0, D3);
+- 8: TState.setResultTemplates(X0, [d4]);
+  9: setDouble[](TState.fnResultBytes(X0, 12), 4, D3);
  10: return
 -11: X5 ← newStackEntry(⟦LoopCore.Iterate.afterNextState ∥ state=D3, loop=TransformedLoop(iLambda@3:29, Sum(0)), it=RangeIterator(I1, I2, None)⟧);
  12: X1 ← TState.fillStackEntry(X0, null, X5, ⟨d0⟩, LmMemo_14@xxxx, null);
@@ -29,5 +29,5 @@ sumSquares_x0(Range(i1, i2)):
  17: TState.setUnwoundFrom(X0, target:sumSquares_x0);
  18: return
 ---
-allocated=344/14, peak=96
+allocated=336/14, peak=96
 */

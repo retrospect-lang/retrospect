@@ -121,7 +121,6 @@ public class FrameTest {
     Value half = NumValue.of(0.5, tstate);
     Value quarter = NumValue.of(0.25, tstate);
     Value eighth = NumValue.of(0.125, tstate);
-    // The largest Frame currently defined has 11 ints, so 6 doubles should force us to use overflow
     int numDoubles = 6;
     Value v1 =
         tstate.compound(
@@ -134,8 +133,8 @@ public class FrameTest {
             addRef(eighth));
     TemplateBuilder t = Template.EMPTY.add(v1);
     RecordLayout layout1 = RecordLayout.newFromBuilder(tracker.scope, t);
-    assertThat(layout1.byteOverflowSize).isEqualTo(24);
-    assertThat(layout1.ptrOverflowSize).isEqualTo(0);
+    assertThat(layout1.frameAccess.byteArraySize()).isEqualTo(52);
+    assertThat(layout1.frameAccess.objArraySize()).isEqualTo(0);
     Frame f1 = layout1.alloc(tstate, numDoubles);
     for (int i = 0; i < numDoubles; i++) {
       assertThat(layout1.setElement(tstate, f1, i, v1.peekElement(i))).isTrue();
@@ -149,7 +148,6 @@ public class FrameTest {
     Value x = new StringValue(tstate, "x");
     Value y = new StringValue(tstate, "y");
     Value z = new StringValue(tstate, "z");
-    // The largest Frame currently defined has 10 ptrs.
     int numStrings = 11;
     Value v1 =
         tstate.compound(
@@ -167,11 +165,8 @@ public class FrameTest {
             addRef(x));
     TemplateBuilder t = Template.EMPTY.add(v1);
     RecordLayout layout1 = RecordLayout.newFromBuilder(tracker.scope, t);
-    // Although there's a Frame class with 10 ptrs (Frame3i10x), the most efficient choice for 11
-    // pointers is Frame1i8x (since we have 2 fewer wasted int fields).  Once we include the pointer
-    // to the overflow array we have 4 overflow pointers.
-    assertThat(layout1.byteOverflowSize).isEqualTo(0);
-    assertThat(layout1.ptrOverflowSize).isEqualTo(4);
+    assertThat(layout1.frameAccess.byteArraySize()).isEqualTo(0);
+    assertThat(layout1.frameAccess.objArraySize()).isEqualTo(10);
     Frame f1 = layout1.alloc(tstate, 11);
     for (int i = 0; i < numStrings; i++) {
       assertThat(layout1.setElement(tstate, f1, i, v1.peekElement(i))).isTrue();
@@ -217,10 +212,8 @@ public class FrameTest {
     Value v3 = tstate.compound(Core.FixedArrayType.withSize(2), addRef(v1), addRef(v2));
     TemplateBuilder t = Template.EMPTY.add(v3);
     RecordLayout layout1 = RecordLayout.newFromBuilder(tracker.scope, t);
-    // Frame11i2x needs both its pointer fields for overflow arrays, so all the pointer fields are
-    // in the overflow.
-    assertThat(layout1.byteOverflowSize).isEqualTo(24);
-    assertThat(layout1.ptrOverflowSize).isEqualTo(7);
+    assertThat(layout1.frameAccess.byteArraySize()).isEqualTo(52);
+    assertThat(layout1.frameAccess.objArraySize()).isEqualTo(11);
     Frame f1 = layout1.alloc(tstate, 11);
     assertThat(layout1.setElement(tstate, f1, 0, v1)).isTrue();
     assertThat(layout1.setElement(tstate, f1, 1, v2)).isTrue();

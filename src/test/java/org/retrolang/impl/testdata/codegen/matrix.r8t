@@ -46,9 +46,9 @@ test_x0(i1, i2):
   28: test I2 < I10; T:→ 115
   29: I11 ← Math.addExact(Math.multiplyExact(iSub(I9, 1), I2), iSub(I10, 1)); ArithmeticException:→ 115
   30: test I11 < 0; T:→ 115
-  31: test I11 < Frame1i2x.i0(X5); F:→ 115
+  31: test I11 < Frame1i1x.i0(X5); F:→ 115
   32: test I9 isUint8; F:→ 115
-  33: setUint8[](Frame1i2x.x0(X5), I11, I9);
+  33: setUint8[](Frame1i1x.x0(X5), I11, I9);
   34: test I10 isUint8; F:→ 115
   35: setUint8[](Frame1i2x.x1(X5), I11, I10);
   36: I7 ← I9;
@@ -64,15 +64,15 @@ test_x0(i1, i2):
 - 46: I9 ← Math.multiplyExact(I2, I1); ArithmeticException:→ 115
   47: test TState.reserveForChange(X0, *[][i0, b1]@xxxx, null, I9) == 0; T:→ 115
   48: X3 ← alloc*[][i0, b1]@xxxx(X0, I9);
-- 49: I4 ← Frame1i2x.i0(X5);
+- 49: I4 ← Frame1i1x.i0(X5);
   50: I6 ← -1;
-  51: I7 ← Frame1i2x.i0(X5);
+  51: I7 ← Frame1i1x.i0(X5);
 = 52: I8 ← iAdd(I6, 1);
   53: test I8 < I7; F:→ 80
   54: I11 ← iAdd(I8, 1);
   55: test 0 < I11; F:→ 109
   56: test I4 < I11; T:→ 109
-  57: I9 ← uint8[](Frame1i2x.x0(X5), I8);
+  57: I9 ← uint8[](Frame1i1x.x0(X5), I8);
   58: I10 ← uint8[](Frame1i2x.x1(X5), I8);
   59: I11 ← iSub(I11, 1); ArithmeticException:→ 109
   60: I12 ← iAdd(iDiv(I11, I2), 1);
@@ -90,9 +90,9 @@ test_x0(i1, i2):
   72: test I1 < I11; T:→ 109
   73: I11 ← Math.addExact(Math.multiplyExact(iSub(I12, 1), I1), iSub(I11, 1)); ArithmeticException:→ 109
   74: test I11 < 0; T:→ 109
-  75: test I11 < Frame1i2x.i0(X3); F:→ 109
+  75: test I11 < Frame1i1x.i0(X3); F:→ 109
   76: X3 ← FrameLayout.ensureUnshared(*[][i0, b1]@xxxx, X0, X3);
-  77: setInt[](Frame1i2x.x0(X3), iShl(I11, 2), I9);
+  77: setInt[](Frame1i1x.x0(X3), iShl(I11, 2), I9);
   78: setUint8[](Frame1i2x.x1(X3), I11, I10);
   79: I6 ← I8; → 52
 - 80: dropRef{X5};
@@ -108,10 +108,10 @@ test_x0(i1, i2):
   90: test I1 < I5; T:→ 106
   91: I7 ← Math.addExact(Math.multiplyExact(iSub(I5, 1), I1), iSub(I5, 1)); ArithmeticException:→ 106
   92: test I7 < 0; T:→ 106
-  93: test I7 < Frame1i2x.i0(X3); F:→ 106
+  93: test I7 < Frame1i1x.i0(X3); F:→ 106
   94: I5 ← uint8[](Frame1i2x.x1(X3), I7);
   95: X3 ← FrameLayout.ensureUnshared(*[][i0, b1]@xxxx, X0, X3);
-  96: setInt[](Frame1i2x.x0(X3), iShl(I7, 2), -1);
+  96: setInt[](Frame1i1x.x0(X3), iShl(I7, 2), -1);
   97: setUint8[](Frame1i2x.x1(X3), I7, I5);
   98: I5 ← I6; → 86
 - 99: TState.setResultTemplates(X0, [ReshapedArray([i0, i4], x0:*[]@xxxx)]);
@@ -142,5 +142,5 @@ test_x0(i1, i2):
  124: TState.setUnwoundFrom(X0, target:test_x0);
  125: return
 ---
-allocated=568/20, peak=368
+allocated=536/20, peak=360
 */

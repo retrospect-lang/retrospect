@@ -32,10 +32,10 @@ test_x0(x1:*[]@xxxx):
   4: I3 ← 0;
   5: I4 ← 0;
   6: I5 ← -1;
-  7: I6 ← Frame1i2x.i0(X1);
+  7: I6 ← Frame1i1x.i0(X1);
 = 8: I7 ← iAdd(I5, 1);
   9: test I7 < I6; F:→ 23
- 10: X8 ← Value.fromArray(Frame1i2x.x0(X1), I7);
+ 10: X8 ← Value.fromArray(Frame1i1x.x0(X1), I7);
  11: test X8 == False; T:→ 13
  12: test X8 == True; F:→ 14
 -13: I9 ← Math.addExact(I2, 1); → 15, ArithmeticException:→ 30
@@ -65,5 +65,5 @@ test_x0(x1:*[]@xxxx):
  37: TState.setUnwoundFrom(X0, target:test_x0);
  38: return
 ---
-allocated=256/9, peak=56
+allocated=224/9, peak=48
 */

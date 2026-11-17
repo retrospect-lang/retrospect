@@ -71,5 +71,5 @@ test_x0(i1, i2):
  58: TState.setUnwoundFrom(X0, target:test_x0);
  59: return
 ---
-allocated=152/6, peak=48
+allocated=144/6, peak=48
 */

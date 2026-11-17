@@ -32,5 +32,5 @@ tenthPower_x0(i1):
  12: TState.setUnwoundFrom(X0, target:tenthPower_x0);
  13: return
 ---
-allocated=728/29, peak=96
+allocated=688/29, peak=88
 */

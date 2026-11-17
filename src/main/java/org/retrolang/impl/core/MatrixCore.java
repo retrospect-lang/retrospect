@@ -625,7 +625,7 @@ public final class MatrixCore {
       BaseType baseType =
           (layoutOrBaseType instanceof BaseType bt)
               ? bt
-              : ((RecordLayout) layoutOrBaseType).template.baseType();
+              : ((RecordLayout) layoutOrBaseType).baseType();
       assert baseType.isArray();
       int iSize = baseType.size();
       Err.ESCAPE.unless(Condition.numericEq(size, NumValue.of(iSize, Allocator.UNCOUNTED)));

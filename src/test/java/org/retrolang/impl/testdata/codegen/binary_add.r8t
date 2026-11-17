@@ -103,5 +103,5 @@ add2_x0([i1⸨0:False; 1:True⸩, i2⸨0:False; 1:True⸩, i3⸨0:False; 1:True�
             ⟦binary_add.r8t+0:23_2 _t0 = add3(x1, y1, False) ∥ x4=False, x2=False, y4=True, y2=True⟧
 ⟦binary_add.r8t+0:10_2 trace ∥ x=False, z=False⟧
 ---
-allocated=1480/44, peak=1320
+allocated=1352/46, peak=1200
 */

@@ -407,33 +407,33 @@ solve_x0(x1:*[]@xxxx, x2:String):
 - 10: I11 ← Math.addExact(I10, 1); ArithmeticException:→ 391
   11: test X9 is *[]x0:String@xxxx; F:→ 391
   12: X5 ← null;
-  13: test Frame1i2x.i0(X9) == 1; F:→ 16
-  14: test Frame1i2x.i0(X9) < 1; T:→ 391
-  15: X13 ← Value.fromArray(Frame1i2x.x0(X9), 0); → 151
+  13: test Frame1i1x.i0(X9) == 1; F:→ 16
+  14: test Frame1i1x.i0(X9) < 1; T:→ 391
+  15: X13 ← Value.fromArray(Frame1i1x.x0(X9), 0); → 151
 - 16: test X1 is *[]x0:String@xxxx; F:→ 391
-  17: I7 ← Frame1i2x.i0(X1);
+  17: I7 ← Frame1i1x.i0(X1);
   18: test I7 == 0; T:→ 391
   19: test TState.reserveForChange(X0, *[]i0@xxxx, null, I7) == 0; T:→ 391
   20: X6 ← null;
   21: X13 ← alloc*[]i0@xxxx(X0, I7);
   22: X12 ← null;
-  23: I14 ← Frame1i2x.i0(X1);
+  23: I14 ← Frame1i1x.i0(X1);
   24: I7 ← -1;
 = 25: I15 ← iAdd(I7, 1);
   26: test I15 < I14; F:→ 123
   27: test TState.reserveForChange(X0, *[]i0@xxxx, null, 243) == 0; T:→ 382
-  28: X16 ← Value.fromArray(Frame1i2x.x0(X1), I15);
+  28: X16 ← Value.fromArray(Frame1i1x.x0(X1), I15);
   29: I17 ← iAdd(I15, 1);
   30: X7 ← null;
   31: X21 ← alloc*[]i0@xxxx(X0, 243);
-  32: ArrayUtil.bytesFillI(Frame1i2x.x0(X21), 0, 243, 300);
+  32: ArrayUtil.bytesFillI(Frame1i1x.x0(X21), 0, 243, 300);
   33: X19 ← null;
-  34: I22 ← Frame1i2x.i0(X9);
+  34: I22 ← Frame1i1x.i0(X9);
   35: I23 ← 0;
   36: I20 ← -1;
 = 37: I24 ← iAdd(I20, 1);
   38: test I24 < I22; F:→ 94
-  39: X20 ← Value.fromArray(Frame1i2x.x0(X9), I24);
+  39: X20 ← Value.fromArray(Frame1i1x.x0(X9), I24);
   40: X18 ← null;
   41: [x0:String] ← score_x1(X0, addRef(X16), addRef(X20)); X25 ← stackRest; unwind:→ 367
   42: X26 ← TState.fnResult(X0, 0);
@@ -472,12 +472,12 @@ solve_x0(x1:*[]@xxxx, x2:String):
   75: I27 ← I28; → 52
 - 76: I28 ← Math.addExact(I25, 1); ArithmeticException:→ 356
   77: test I28 < 1; T:→ 356
-  78: test Frame1i2x.i0(X21) < I28; T:→ 356
+  78: test Frame1i1x.i0(X21) < I28; T:→ 356
   79: dropRef{X26};
   80: I25 ← iSub(I28, 1);
-  81: I26 ← int[](Frame1i2x.x0(X21), iShl(I25, 2));
+  81: I26 ← int[](Frame1i1x.x0(X21), iShl(I25, 2));
   82: I27 ← Math.addExact(I26, 1); ArithmeticException:→ 350
-  83: setInt[](Frame1i2x.x0(X21), iShl(I25, 2), I27);
+  83: setInt[](Frame1i1x.x0(X21), iShl(I25, 2), I27);
   84: test Objects.equals(X16, X20) != 0; F:→ 88
   85: I27 ← Math.addExact(I23, 1); ArithmeticException:→ 350
   86: test I27 == 1; F:→ 350
@@ -493,13 +493,13 @@ solve_x0(x1:*[]@xxxx, x2:String):
   96: test X18 == null; T:→ 99
   97: addRef(X13); X7 ← newStackEntry(⟦wordle.r8t+1:344_12 _t0 = enumerate(potentialAnswers, _t1, loop@xxx⸨groups_ro=groups_ro, possible_ro=possible_ro, _eKind=_t1, guess=guess⸩, loop@xxx_state⸨groups_rw=_t0, possible_rw=_t2⸩) ∥ worst_ro=LoopRO(EnumerateAllKeys, SaverLoop(SaveElements), True), worst_rw=LoopRW(Absent, X13), _key=[I17], groups_ro=LoopRO(EnumerateValues, IntHistogram(243), True), possible_ro=LoopRO(EnumerateValues, Sum(0), True)⟧);
   98: X7 ← TState.fillStackEntry(X0, X18, X7, ⟨loop@xxx_state⸨worst_rw=LoopRW(Absent, x0:*[]@xxxx)⸩, TransformedLoop(ArrayAccessor(x0:*[]@xxxx, EnumerateAllKeys), loop@xxx⸨worst_ro=LoopRO(EnumerateAllKeys, SaverLoop(SaveElements), True), _eKind=EnumerateAllKeys, potentialAnswers=x0:*[]@xxxx⸩), SimpleRangeIterator(i0, b0)⟩, mMemo_h82@xxxx, null);
-- 99: test Frame1i2x.i0(X21) == 243; F:→ 373
+- 99: test Frame1i1x.i0(X21) == 243; F:→ 373
  100: I18 ← 0;
  101: I16 ← 1;
  102: I19 ← -1;
 =103: I20 ← iAdd(I19, 1);
  104: test I20 < 243; F:→ 111
- 105: I19 ← int[](Frame1i2x.x0(X21), iShl(I20, 2));
+ 105: I19 ← int[](Frame1i1x.x0(X21), iShl(I20, 2));
  106: test I16 1 (< 2); T:→ 108
  107: test I18 < I19; F:→ 109
 -108: I18 ← I19;
@@ -508,9 +508,9 @@ solve_x0(x1:*[]@xxxx, x2:String):
 -111: test I16 == 0; F:→ 344
  112: I20 ← Math.subtractExact(I18, I23); ArithmeticException:→ 344
  113: test I17 < 1; T:→ 344
- 114: test Frame1i2x.i0(X13) < I17; T:→ 344
+ 114: test Frame1i1x.i0(X13) < I17; T:→ 344
  115: dropRef{X21};
- 116: setInt[](Frame1i2x.x0(X13), iShl(iSub(I17, 1), 2), I20);
+ 116: setInt[](Frame1i1x.x0(X13), iShl(iSub(I17, 1), 2), I20);
  117: test X7 == null; T:→ 122
  118: X7 ← TState.fillStackEntry(X0, X7, ⟦LoopCore.NextStateTransformedLoop.afterAt⟧, ⟨loop@xxx_state⸨worst_rw=LoopRW(Absent, x0:*[]@xxxx)⸩, TransformedLoop(ArrayAccessor(x0:*[]@xxxx, EnumerateAllKeys), loop@xxx⸨worst_ro=LoopRO(EnumerateAllKeys, SaverLoop(SaveElements), True), _eKind=EnumerateAllKeys, potentialAnswers=x0:*[]@xxxx⸩), SimpleRangeIterator(i0, b0)⟩, mMemo_h43@xxxx, null);
  119: test X7 == null; T:→ 122
@@ -522,14 +522,14 @@ solve_x0(x1:*[]@xxxx, x2:String):
  125: test X7 == null; T:→ 128
  126: addRef(X1); X6 ← newStackEntry(⟦wordle.r8t+1:343_8 _t0 = enumerate(words, _t1, loop@xxx⸨worst_ro=worst_ro, _eKind=_t1, potentialAnswers=potentialAnswers⸩, loop@xxx_state⸨worst_rw=_t0⸩) ∥ words=X1, worst_ro=LoopRO(EnumerateAllKeys, SaverLoop(SaveElements), True)⟧);
  127: X6 ← TState.fillStackEntry(X0, X7, X6, ⟨x0:String⟩, mMemo_h80@xxxx, null);
--128: I7 ← Frame1i2x.i0(X13);
+-128: I7 ← Frame1i1x.i0(X13);
  129: I14 ← 0;
  130: I15 ← 0;
  131: I12 ← 1;
  132: I16 ← -1;
 =133: I17 ← iAdd(I16, 1);
  134: test I17 < I7; F:→ 143
- 135: I16 ← int[](Frame1i2x.x0(X13), iShl(I17, 2));
+ 135: I16 ← int[](Frame1i1x.x0(X13), iShl(I17, 2));
  136: I18 ← iAdd(I17, 1);
  137: test I12 1 (< 2); T:→ 139
  138: test I16 < I15; F:→ 141
@@ -539,57 +539,57 @@ solve_x0(x1:*[]@xxxx, x2:String):
  142: I16 ← I17; → 133
 -143: test I12 == 0; F:→ 338
  144: test I14 < 1; T:→ 338
- 145: test Frame1i2x.i0(X1) < I14; T:→ 338
+ 145: test Frame1i1x.i0(X1) < I14; T:→ 338
  146: dropRef{X13};
- 147: X13 ← Value.fromArray(Frame1i2x.x0(X1), iSub(I14, 1));
+ 147: X13 ← Value.fromArray(Frame1i1x.x0(X1), iSub(I14, 1));
  148: test X6 == null; T:→ 151
  149: addRef(X2); addRef(X8); addRef(X9); X5 ← newStackEntry(⟦wordle.r8t+1:269_8 guess = bestGuess(words, potentialAnswers) ∥ toPrint_ro=LoopRO(EnumerateValues, SaveUnordered, False), toPrint_rw=LoopRW(Absent, X8), potentialAnswers=X9, idx=I10, answer=X2, _key=Absent⟧);
  150: X5 ← TState.fillStackEntry(X0, X6, X5, ⟨⸨LoopExit(loop@xxx_break⸨toPrint_rw=LoopRW(Absent, x0:*[]@xxxx)⸩); loop@xxx_state⸨toPrint_rw=LoopRW(Absent, x0:*[]@xxxx), potentialAnswers=x0:*[]@xxxx⸩⸩, loop@xxx⸨toPrint_ro=LoopRO(EnumerateValues, SaveUnordered, False), _eKind=EnumerateValues, words=x0:*[]@xxxx, answer=x0:String⸩, RangeIterator(b0, 6, None)⟩, mMemo_h109@xxxx, null);
--151: I6 ← Frame1i4x.i0(X8);
+-151: I6 ← Frame1i1x.i0(X8);
  152: test TState.reserveForChange(X0, *[]b0⸨0:b1; 1:x0:String⸩@xxxx, X8, iAdd(I6, 1)) == 0; T:→ 335
  153: X7 ← removeRange*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X8, I6, 0, 1);
  154: clear*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X7, I6, iAdd(I6, 1));
- 155: setUint8[](Frame1i4x.x0(X7), I6, 1);
- 156: setObject[](Frame1i4x.x2(X7), I6, "Guess");
- 157: I6 ← Frame1i4x.i0(X7);
+ 155: setUint8[](Frame1i1x.x0(X7), I6, 1);
+ 156: setObject[](Frame1i3x.x2(X7), I6, "Guess");
+ 157: I6 ← Frame1i1x.i0(X7);
  158: test TState.reserveForChange(X0, *[]b0⸨0:b1; 1:x0:String⸩@xxxx, X7, iAdd(I6, 1)) == 0; T:→ 326
  159: test I10 isUint8; F:→ 326
  160: X7 ← removeRange*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X7, I6, 0, 1);
  161: clear*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X7, I6, iAdd(I6, 1));
- 162: setUint8[](Frame1i4x.x0(X7), I6, 0);
- 163: setUint8[](Frame1i4x.x1(X7), I6, I10);
- 164: I6 ← Frame1i4x.i0(X7);
+ 162: setUint8[](Frame1i1x.x0(X7), I6, 0);
+ 163: setUint8[](Frame1i2x.x1(X7), I6, I10);
+ 164: I6 ← Frame1i1x.i0(X7);
  165: test TState.reserveForChange(X0, *[]b0⸨0:b1; 1:x0:String⸩@xxxx, X7, iAdd(I6, 1)) == 0; T:→ 320
  166: X7 ← removeRange*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X7, I6, 0, 1);
  167: clear*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X7, I6, iAdd(I6, 1));
- 168: setUint8[](Frame1i4x.x0(X7), I6, 1);
- 169: setObject[](Frame1i4x.x2(X7), I6, addRef(X13));
+ 168: setUint8[](Frame1i1x.x0(X7), I6, 1);
+ 169: setObject[](Frame1i3x.x2(X7), I6, addRef(X13));
  170: [x0:String] ← score_x1(X0, addRef(X13), addRef(X2)); X6 ← stackRest; unwind:→ 317
  171: X10 ← TState.fnResult(X0, 0);
  172: TState.clearResults(X0);
  173: test X6 == null; T:→ 176
  174: addRef(X2); addRef(X9); addRef(X13); addRef(X7); X8 ← newStackEntry(⟦wordle.r8t+1:271_10 response = score(guess, answer) ∥ toPrint_ro=LoopRO(EnumerateValues, SaveUnordered, False), toPrint_rw=LoopRW(Absent, X7), potentialAnswers=X9, guess=X13, answer=X2, _key=Absent⟧);
  175: X5 ← TState.fillStackEntry(X0, X6, X8, ⟨⸨LoopExit(loop@xxx_break⸨toPrint_rw=LoopRW(Absent, x0:*[]@xxxx)⸩); loop@xxx_state⸨toPrint_rw=LoopRW(Absent, x0:*[]@xxxx), potentialAnswers=x0:*[]@xxxx⸩⸩, loop@xxx⸨toPrint_ro=LoopRO(EnumerateValues, SaveUnordered, False), _eKind=EnumerateValues, words=x0:*[]@xxxx, answer=x0:String⸩, RangeIterator(b0, 6, None)⟩, mMemo_h109@xxxx, X5);
--176: I6 ← Frame1i4x.i0(X7);
+-176: I6 ← Frame1i1x.i0(X7);
  177: test TState.reserveForChange(X0, *[]b0⸨0:b1; 1:x0:String⸩@xxxx, X7, iAdd(I6, 1)) == 0; T:→ 314
  178: X7 ← removeRange*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X7, I6, 0, 1);
  179: clear*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X7, I6, iAdd(I6, 1));
- 180: setUint8[](Frame1i4x.x0(X7), I6, 1);
- 181: setObject[](Frame1i4x.x2(X7), I6, "Response:");
- 182: I6 ← Frame1i4x.i0(X7);
+ 180: setUint8[](Frame1i1x.x0(X7), I6, 1);
+ 181: setObject[](Frame1i3x.x2(X7), I6, "Response:");
+ 182: I6 ← Frame1i1x.i0(X7);
  183: test TState.reserveForChange(X0, *[]b0⸨0:b1; 1:x0:String⸩@xxxx, X7, iAdd(I6, 1)) == 0; T:→ 305
  184: X8 ← removeRange*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X7, I6, 0, 1);
  185: clear*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X8, I6, iAdd(I6, 1));
- 186: setUint8[](Frame1i4x.x0(X8), I6, 1);
- 187: setObject[](Frame1i4x.x2(X8), I6, addRef(X10));
+ 186: setUint8[](Frame1i1x.x0(X8), I6, 1);
+ 187: setObject[](Frame1i3x.x2(X8), I6, addRef(X10));
  188: test Objects.equals(X2, X13) != 0; T:→ 260
  189: X12 ← null;
- 190: I14 ← Frame1i2x.i0(X9);
+ 190: I14 ← Frame1i1x.i0(X9);
  191: X15 ← [];
  192: I16 ← -1;
 =193: I6 ← iAdd(I16, 1);
  194: test I6 < I14; F:→ 232
- 195: X16 ← Value.fromArray(Frame1i2x.x0(X9), I6);
+ 195: X16 ← Value.fromArray(Frame1i1x.x0(X9), I6);
  196: X7 ← null;
  197: X18 ← null;
  198: X19 ← null;
@@ -612,13 +612,13 @@ solve_x0(x1:*[]@xxxx, x2:String):
  215: addRef(X13); addRef(X10); addRef(X15); X7 ← newStackEntry(⟦LoopCore.NextStateTransformedLoop.at ∥ transformed=TransformedLoop(Filter(lambda@xxx:48⸨guess=X13, response=X10⸩), SaveUnordered), state=X15⟧);
  216: X7 ← TState.fillStackEntry(X0, X18, X7, ⟨x0:*[]@xxxx, TransformedLoop(ArrayAccessor(x0:*[]@xxxx, EnumerateValues), TransformedLoop(Filter(lambda@xxx:48⸨guess=x0:String, response=x0:String⸩), SaveUnordered)), SimpleRangeIterator(i0, b0)⟩, mMemo_9@xxxx, null);
 -217: test X20 == Absent; T:→ 225
- 218: I18 ← Frame1i2x.i0(X15);
+ 218: I18 ← Frame1i1x.i0(X15);
  219: test TState.reserveForChange(X0, *[]x0:String@xxxx, X15, iAdd(I18, 1)) == 0; T:→ 285
  220: test X20 instanceof StringValue; F:→ 285
  221: addRef{X20} dropRef{X19, X17};
  222: X15 ← removeRange*[]x0:String@xxxx(X0, X15, I18, 0, 1);
  223: clear*[]x0:String@xxxx(X0, X15, I18, iAdd(I18, 1));
- 224: setObject[](Frame1i2x.x0(X15), I18, X20); → 226
+ 224: setObject[](Frame1i1x.x0(X15), I18, X20); → 226
 -225: dropRef{X19, X17};
 -226: test X7 == null; T:→ 231
  227: X7 ← TState.fillStackEntry(X0, X7, ⟦LoopCore.NextStateTransformedLoop.afterAt⟧, ⟨x0:*[]@xxxx, TransformedLoop(ArrayAccessor(x0:*[]@xxxx, EnumerateValues), TransformedLoop(Filter(lambda@xxx:48⸨guess=x0:String, response=x0:String⸩), SaveUnordered)), SimpleRangeIterator(i0, b0)⟩, mMemo_11@xxxx, null);
@@ -633,26 +633,26 @@ solve_x0(x1:*[]@xxxx, x2:String):
  236: test X6 == null; T:→ 239
  237: addRef(X8); X7 ← newStackEntry(⟦wordle.r8t+1:276_21 potentialAnswers = pipe(_t0, _t1) ∥ toPrint_ro=LoopRO(EnumerateValues, SaveUnordered, False), toPrint_rw=LoopRW(Absent, X8), _key=Absent⟧);
  238: X5 ← TState.fillStackEntry(X0, X6, X7, ⟨⸨LoopExit(loop@xxx_break⸨toPrint_rw=LoopRW(Absent, x0:*[]@xxxx)⸩); loop@xxx_state⸨toPrint_rw=LoopRW(Absent, x0:*[]@xxxx), potentialAnswers=x0:*[]@xxxx⸩⸩, loop@xxx⸨toPrint_ro=LoopRO(EnumerateValues, SaveUnordered, False), _eKind=EnumerateValues, words=x0:*[]@xxxx, answer=x0:String⸩, RangeIterator(b0, 6, None)⟩, mMemo_h109@xxxx, X5);
--239: I6 ← Frame1i4x.i0(X8);
+-239: I6 ← Frame1i1x.i0(X8);
  240: test TState.reserveForChange(X0, *[]b0⸨0:b1; 1:x0:String⸩@xxxx, X8, iAdd(I6, 1)) == 0; T:→ 298
  241: dropRef{X9, X12, X10};
  242: X8 ← removeRange*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X8, I6, 0, 1);
  243: clear*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X8, I6, iAdd(I6, 1));
- 244: setUint8[](Frame1i4x.x0(X8), I6, 1);
- 245: setObject[](Frame1i4x.x2(X8), I6, "Answers left:");
+ 244: setUint8[](Frame1i1x.x0(X8), I6, 1);
+ 245: setObject[](Frame1i3x.x2(X8), I6, "Answers left:");
  246: test X15 is *[]x0:String@xxxx; F:→ 281
- 247: I6 ← Frame1i2x.i0(X15);
+ 247: I6 ← Frame1i1x.i0(X15);
  248: I7 ← -1;
 =249: I9 ← iAdd(I7, 1);
  250: test I9 < I6; F:→ 263
- 251: I10 ← Frame1i4x.i0(X8);
+ 251: I10 ← Frame1i1x.i0(X8);
  252: test TState.reserveForChange(X0, *[]b0⸨0:b1; 1:x0:String⸩@xxxx, X8, iAdd(I10, 1)) == 0; T:→ 276
- 253: X7 ← Value.fromArray(Frame1i2x.x0(X15), I9);
+ 253: X7 ← Value.fromArray(Frame1i1x.x0(X15), I9);
  254: addRef{X7};
  255: X8 ← removeRange*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X8, I10, 0, 1);
  256: clear*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X8, I10, iAdd(I10, 1));
- 257: setUint8[](Frame1i4x.x0(X8), I10, 1);
- 258: setObject[](Frame1i4x.x2(X8), I10, X7);
+ 257: setUint8[](Frame1i1x.x0(X8), I10, 1);
+ 258: setObject[](Frame1i3x.x2(X8), I10, X7);
  259: I7 ← I9; → 249
 -260: dropRef{X9, X10};
  261: X9 ← null;
@@ -912,5 +912,5 @@ score_x1(x1:String, x2:String):
  117: TState.setUnwoundFrom(X0, target:score_x1);
  118: return
 ---
-allocated=1623197776/21848059, peak=20608
+allocated=1186348552/21848054, peak=20524
 */

@@ -6,7 +6,7 @@ return pq | filter(-> #.tip_amount > 10) | count
 ---
 ⟦readPQ ∥ fileNames="yellow_tripdata_2025-02.parquet", select="tip_amount", filter="((tip_amount isNull) or (tip_amount dEQ NaN) or (tip_amount dGT 10.0))", limit=None⟧
 ---
-allocated=29404400/392, peak=4227384
+allocated=29403072/378, peak=4227304
 */
 
 // Try a filter that excludes all rows.
@@ -19,5 +19,5 @@ return pq | filter(-> #.tip_amount == 5.00001) | count
 ---
 ⟦readPQ ∥ fileNames="yellow_tripdata_2025-02.parquet", select="tip_amount", filter="((tip_amount isNotNull) and (tip_amount dEQ 5.00001))", limit=None⟧
 ---
-allocated=33792/57, peak=32888
+allocated=33688/57, peak=32824
 */

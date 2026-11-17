@@ -31,24 +31,24 @@ test_x0(i1):
 =16: test I5 < I7; T:→ 23
 -17: I8 ← Math.addExact(I7, 1); ArithmeticException:→ 47
  18: test I7 < 1; T:→ 47
- 19: test Frame1i2x.i0(X6) < I7; T:→ 47
+ 19: test Frame1i1x.i0(X6) < I7; T:→ 47
  20: test I7 isUint8; F:→ 47
- 21: setUint8[](Frame1i2x.x0(X6), iSub(I7, 1), I7);
+ 21: setUint8[](Frame1i1x.x0(X6), iSub(I7, 1), I7);
  22: I7 ← I8; → 16
--23: I5 ← Frame1i2x.i0(X6);
+-23: I5 ← Frame1i1x.i0(X6);
  24: I7 ← 0;
  25: I8 ← -1;
 =26: I9 ← iAdd(I8, 1);
  27: test I9 < I5; F:→ 32
- 28: I10 ← uint8[](Frame1i2x.x0(X6), I9);
+ 28: I10 ← uint8[](Frame1i1x.x0(X6), I9);
  29: I10 ← Math.addExact(I7, I10); ArithmeticException:→ 41
  30: I7 ← I10;
  31: I8 ← I9; → 26
 -32: test I2 < 1; T:→ 41
- 33: test Frame1i2x.i0(X3) < I2; T:→ 41
+ 33: test Frame1i1x.i0(X3) < I2; T:→ 41
  34: test I7 isUint8; F:→ 41
  35: dropRef{X6};
- 36: setUint8[](Frame1i2x.x0(X3), iSub(I2, 1), I7);
+ 36: setUint8[](Frame1i1x.x0(X3), iSub(I2, 1), I7);
  37: I2 ← I4; → 8
 -38: TState.setResultTemplates(X0, [x0:*[]@xxxx]);
  39: setObject[](TState.fnResults(X0, 1), 0, X3);
@@ -83,5 +83,5 @@ test_x0(i1):
  68: TState.setUnwoundFrom(X0, target:test_x0);
  69: return
 ---
-allocated=416/15, peak=56
+allocated=360/15, peak=48
 */

@@ -35,16 +35,17 @@ import org.retrolang.util.StringUtil;
 ///
 /// A FrameLayout may also be used as the ValueInfo for a pointer-valued register, indicating that
 /// it points to a Frame with this layout.
-public abstract class FrameLayout extends Frame.LayoutOrReplacement implements PtrInfo {
+public abstract class FrameLayout implements PtrInfo {
+  /// For RecordLayout, the (compound) template that represents the value of each frame with this
+  /// layout. For VArrayLayout, the template that represents each element of the frame's value.
+  final Template template;
+
   /// The Scope that this FrameLayout belongs to. All computations that use this layout must share
   /// this Scope.
   final Scope scope;
 
-  /// The FrameClass that will be used to allocate Frames using this layout.
-  final FrameClass frameClass;
-
-  /// The number of Object fields that will be used in each Frame.
-  final int nPtrs;
+  /// The FrameAccess that will be used to allocate Frames using this layout.
+  final FrameAccess frameAccess;
 
   /// A RefVar template with this FrameLayout.
   final Template.RefVar.ForFrame asRefVar;
@@ -68,11 +69,10 @@ public abstract class FrameLayout extends Frame.LayoutOrReplacement implements P
   /// refCount=1.
   final ValueInfo notSharedInfo;
 
-  FrameLayout(Scope scope, BaseType baseType, FrameClass frameClass, int nPtrs) {
-    assert nPtrs >= 0 && nPtrs <= frameClass.nPtrs;
+  FrameLayout(Template template, Scope scope, BaseType baseType, FrameAccess frameAccess) {
+    this.template = template;
     this.scope = scope;
-    this.frameClass = frameClass;
-    this.nPtrs = nPtrs;
+    this.frameAccess = frameAccess;
     this.asRefVar = new Template.RefVar.ForFrame(0, baseType, this, true);
     this.notSharedInfo = new PtrInfo.IsNotShared(this);
   }
@@ -99,10 +99,6 @@ public abstract class FrameLayout extends Frame.LayoutOrReplacement implements P
       return addValueImpl(v);
     }
   }
-
-  /// Returns the template for this Value (for RecordLayouts) or for each element of this Value (for
-  /// VArrayLayouts).
-  abstract Template template();
 
   /// Returns the template for the specified element of this Value.
   abstract Template elementTemplate(int index);
@@ -332,7 +328,7 @@ public abstract class FrameLayout extends Frame.LayoutOrReplacement implements P
     if (initialLayout == null) {
       layout = TemplateBuilder.newBuilder(initialValue).newVarray(tstate);
     } else if (initialLayout instanceof RecordLayout rLayout
-        && rLayout.template.baseType.size() != numElements) {
+        && rLayout.baseType().size() != numElements) {
       // initialLayout is a RecordLayout of the wrong length
       TemplateBuilder element = TemplateBuilder.newBuilder(initialValue);
       layout = rLayout.evolveToVArray(element);
@@ -582,14 +578,6 @@ public abstract class FrameLayout extends Frame.LayoutOrReplacement implements P
     return containsValue(constInfo.value) ? this : ValueInfo.ANY;
   }
 
-  /// Implements RefCounted.visitRefs() for a Frame that uses this FrameLayout.
-  @Override
-  final long visitRefs(Frame f, RefVisitor visitor) {
-    // TODO: if visitor is a releaser, add f to a freeList on TState *unless* we've been
-    // called from Frame.Replacement.clearOriginal()
-    return frameClass.visitRefs(f, visitor, nPtrs);
-  }
-
   /// Implements Object.equals() for a Frame that uses this FrameLayout.
   abstract boolean equals(Frame f, Value other);
 
@@ -598,12 +586,12 @@ public abstract class FrameLayout extends Frame.LayoutOrReplacement implements P
 
   @Override
   public final String toString() {
-    return toStringPrefix() + template() + "@" + StringUtil.id(this);
+    return toStringPrefix() + template + "@" + StringUtil.id(this);
   }
 
   /// Renders this layout's template using the given Template.Printer.
   final String toString(Template.Printer printer) {
-    return toStringPrefix() + template().toBuilder().toString(printer);
+    return toStringPrefix() + template.toBuilder().toString(printer);
   }
 
   /// A more compact `toString()`.

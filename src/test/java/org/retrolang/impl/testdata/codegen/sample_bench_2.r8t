@@ -123,24 +123,24 @@ cgtest_x0(i1):
   26: D25 ← dSub(I22, 0.5);
   27: D27 ← dSub(I23, 0.5);
   28: X24 ← null;
-  29: [d0] ← at_x1(X0, D25, D27, D7, D9, D5); X29 ← stackRest; unwind:→ 270
-  30: D30 ← double[](TState.fnResultBytes(X0, 0), 0);
+  29: [d4] ← at_x1(X0, D25, D27, D7, D9, D5); X29 ← stackRest; unwind:→ 270
+  30: D30 ← double[](TState.fnResultBytes(X0, 0), 4);
   31: TState.clearResultTemplates(X0);
   32: test X29 == null; T:→ 37
   33: X29 ← TState.fillStackEntry(X0, X29, ⟦CollectionCore.AtTransformed.afterAt⟧, ⟨d0⟩, mMemo_5@xxxx, null);
   34: test X29 == null; T:→ 37
   35: X24 ← newStackEntry(⟦sample_bench_2.r8t+2:50_0 b0 = at(f, "b0") ∥ f=TransformedCollection({b0: lambda@37:11⸨xc=D7, yc=D9, scale=D5⸩, b1: lambda@37:11⸨xc=D11, yc=D13, scale=D5⸩, b2: lambda@37:11⸨xc=D15, yc=D17, scale=D5⸩, b3: lambda@14:14⸨size=I1⸩}, lambda@47:40⸨xy=[D25, D27]⸩), centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4⟧);
   36: X24 ← TState.fillStackEntry(X0, X29, X24, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, null);
-- 37: [d0] ← at_x1(X0, D25, D27, D11, D13, D5); X29 ← stackRest; unwind:→ 267
-  38: D32 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 37: [d4] ← at_x1(X0, D25, D27, D11, D13, D5); X29 ← stackRest; unwind:→ 267
+  38: D32 ← double[](TState.fnResultBytes(X0, 0), 4);
   39: TState.clearResultTemplates(X0);
   40: test X29 == null; T:→ 45
   41: X29 ← TState.fillStackEntry(X0, X29, ⟦CollectionCore.AtTransformed.afterAt⟧, ⟨d0⟩, mMemo_5@xxxx, null);
   42: test X29 == null; T:→ 45
   43: X34 ← newStackEntry(⟦sample_bench_2.r8t+2:51_1 b1 = at(f, "b1") ∥ f=TransformedCollection({b0: lambda@37:11⸨xc=D7, yc=D9, scale=D5⸩, b1: lambda@37:11⸨xc=D11, yc=D13, scale=D5⸩, b2: lambda@37:11⸨xc=D15, yc=D17, scale=D5⸩, b3: lambda@14:14⸨size=I1⸩}, lambda@47:40⸨xy=[D25, D27]⸩), centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30⟧);
   44: X24 ← TState.fillStackEntry(X0, X29, X34, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
-- 45: [d0] ← at_x1(X0, D25, D27, D15, D17, D5); X29 ← stackRest; unwind:→ 264
-  46: D34 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 45: [d4] ← at_x1(X0, D25, D27, D15, D17, D5); X29 ← stackRest; unwind:→ 264
+  46: D34 ← double[](TState.fnResultBytes(X0, 0), 4);
   47: TState.clearResultTemplates(X0);
   48: test X29 == null; T:→ 53
   49: X29 ← TState.fillStackEntry(X0, X29, ⟦CollectionCore.AtTransformed.afterAt⟧, ⟨d0⟩, mMemo_5@xxxx, null);
@@ -151,68 +151,68 @@ cgtest_x0(i1):
   54: I36 ← Math.toIntExact(d2l(Math.floor(D27))); ArithmeticException:→ 262
   55: I36 ← Math.multiplyExact(I36, I1); ArithmeticException:→ 262
   56: I36 ← Math.addExact(I29, I36); ArithmeticException:→ 262
-  57: [d0] ← dist_x2(X0, D30, D32, D34, 0, 0, 0); X29 ← stackRest; unwind:→ 260
-  58: D25 ← double[](TState.fnResultBytes(X0, 0), 0);
+  57: [d4] ← dist_x2(X0, D30, D32, D34, 0, 0, 0); X29 ← stackRest; unwind:→ 260
+  58: D25 ← double[](TState.fnResultBytes(X0, 0), 4);
   59: TState.clearResultTemplates(X0);
   60: test X29 == null; T:→ 63
   61: X27 ← newStackEntry(⟦sample_bench_2.r8t+2:57_6 distance0 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34]⟧);
   62: X24 ← TState.fillStackEntry(X0, X29, X27, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
-- 63: [d0] ← dist_x2(X0, D30, D32, D34, 0.6, 0, 0); X29 ← stackRest; unwind:→ 258
-  64: D27 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 63: [d4] ← dist_x2(X0, D30, D32, D34, 0.6, 0, 0); X29 ← stackRest; unwind:→ 258
+  64: D27 ← double[](TState.fnResultBytes(X0, 0), 4);
   65: TState.clearResultTemplates(X0);
   66: test X29 == null; T:→ 69
   67: X37 ← newStackEntry(⟦sample_bench_2.r8t+2:58_8 distance1 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25⟧);
   68: X24 ← TState.fillStackEntry(X0, X29, X37, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
-- 69: [d0] ← dist_x2(X0, D30, D32, D34, 0, 0.6, 0); X29 ← stackRest; unwind:→ 256
-  70: D37 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 69: [d4] ← dist_x2(X0, D30, D32, D34, 0, 0.6, 0); X29 ← stackRest; unwind:→ 256
+  70: D37 ← double[](TState.fnResultBytes(X0, 0), 4);
   71: TState.clearResultTemplates(X0);
   72: test X29 == null; T:→ 75
   73: X39 ← newStackEntry(⟦sample_bench_2.r8t+2:59_10 distance2 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25, distance1=D27⟧);
   74: X24 ← TState.fillStackEntry(X0, X29, X39, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
-- 75: [d0] ← dist_x2(X0, D30, D32, D34, 0, 0, 0.6); X29 ← stackRest; unwind:→ 254
-  76: D39 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 75: [d4] ← dist_x2(X0, D30, D32, D34, 0, 0, 0.6); X29 ← stackRest; unwind:→ 254
+  76: D39 ← double[](TState.fnResultBytes(X0, 0), 4);
   77: TState.clearResultTemplates(X0);
   78: test X29 == null; T:→ 81
   79: X41 ← newStackEntry(⟦sample_bench_2.r8t+2:60_12 distance3 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25, distance1=D27, distance2=D37⟧);
   80: X24 ← TState.fillStackEntry(X0, X29, X41, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
-- 81: [d0] ← dist_x2(X0, D30, D32, D34, 0.55, 0.55, 0.55); X29 ← stackRest; unwind:→ 252
-  82: D41 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 81: [d4] ← dist_x2(X0, D30, D32, D34, 0.55, 0.55, 0.55); X29 ← stackRest; unwind:→ 252
+  82: D41 ← double[](TState.fnResultBytes(X0, 0), 4);
   83: TState.clearResultTemplates(X0);
   84: test X29 == null; T:→ 87
   85: X43 ← newStackEntry(⟦sample_bench_2.r8t+2:61_14 distance4 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25, distance1=D27, distance2=D37, distance3=D39⟧);
   86: X24 ← TState.fillStackEntry(X0, X29, X43, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
-- 87: [d0] ← dist_x2(X0, D30, D32, D34, 0.2, 0.2, 0); X29 ← stackRest; unwind:→ 250
-  88: D43 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 87: [d4] ← dist_x2(X0, D30, D32, D34, 0.2, 0.2, 0); X29 ← stackRest; unwind:→ 250
+  88: D43 ← double[](TState.fnResultBytes(X0, 0), 4);
   89: TState.clearResultTemplates(X0);
   90: test X29 == null; T:→ 93
   91: X45 ← newStackEntry(⟦sample_bench_2.r8t+2:62_16 distance5 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25, distance1=D27, distance2=D37, distance3=D39, distance4=D41⟧);
   92: X24 ← TState.fillStackEntry(X0, X29, X45, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
-- 93: [d0] ← dist_x2(X0, D30, D32, D34, 0.2, 0, 0.2); X29 ← stackRest; unwind:→ 248
-  94: D45 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 93: [d4] ← dist_x2(X0, D30, D32, D34, 0.2, 0, 0.2); X29 ← stackRest; unwind:→ 248
+  94: D45 ← double[](TState.fnResultBytes(X0, 0), 4);
   95: TState.clearResultTemplates(X0);
   96: test X29 == null; T:→ 99
   97: X47 ← newStackEntry(⟦sample_bench_2.r8t+2:63_18 distance6 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25, distance1=D27, distance2=D37, distance3=D39, distance4=D41, distance5=D43⟧);
   98: X24 ← TState.fillStackEntry(X0, X29, X47, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
-- 99: [d0] ← dist_x2(X0, D30, D32, D34, 0, 0.2, 0.2); X29 ← stackRest; unwind:→ 246
- 100: D47 ← double[](TState.fnResultBytes(X0, 0), 0);
+- 99: [d4] ← dist_x2(X0, D30, D32, D34, 0, 0.2, 0.2); X29 ← stackRest; unwind:→ 246
+ 100: D47 ← double[](TState.fnResultBytes(X0, 0), 4);
  101: TState.clearResultTemplates(X0);
  102: test X29 == null; T:→ 105
  103: X49 ← newStackEntry(⟦sample_bench_2.r8t+2:64_20 distance7 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25, distance1=D27, distance2=D37, distance3=D39, distance4=D41, distance5=D43, distance6=D45⟧);
  104: X24 ← TState.fillStackEntry(X0, X29, X49, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
--105: [d0] ← dist_x2(X0, D30, D32, D34, 0.1, 0.1, 0.3); X29 ← stackRest; unwind:→ 244
- 106: D49 ← double[](TState.fnResultBytes(X0, 0), 0);
+-105: [d4] ← dist_x2(X0, D30, D32, D34, 0.1, 0.1, 0.3); X29 ← stackRest; unwind:→ 244
+ 106: D49 ← double[](TState.fnResultBytes(X0, 0), 4);
  107: TState.clearResultTemplates(X0);
  108: test X29 == null; T:→ 111
  109: X51 ← newStackEntry(⟦sample_bench_2.r8t+2:65_22 distance8 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25, distance1=D27, distance2=D37, distance3=D39, distance4=D41, distance5=D43, distance6=D45, distance7=D47⟧);
  110: X24 ← TState.fillStackEntry(X0, X29, X51, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
--111: [d0] ← dist_x2(X0, D30, D32, D34, 0.3, 0.1, 0.1); X29 ← stackRest; unwind:→ 242
- 112: D51 ← double[](TState.fnResultBytes(X0, 0), 0);
+-111: [d4] ← dist_x2(X0, D30, D32, D34, 0.3, 0.1, 0.1); X29 ← stackRest; unwind:→ 242
+ 112: D51 ← double[](TState.fnResultBytes(X0, 0), 4);
  113: TState.clearResultTemplates(X0);
  114: test X29 == null; T:→ 117
  115: X53 ← newStackEntry(⟦sample_bench_2.r8t+2:66_24 distance9 = dist(pt, _t0) ∥ centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, pt=[D30, D32, D34], distance0=D25, distance1=D27, distance2=D37, distance3=D39, distance4=D41, distance5=D43, distance6=D45, distance7=D47, distance8=D49⟧);
  116: X24 ← TState.fillStackEntry(X0, X29, X53, ⟨x0:*@xxxx⟩, mMemo_h121@xxxx, X24);
--117: [d0] ← dist_x2(X0, D30, D32, D34, 0.1, 0.3, 0.1); X29 ← stackRest; unwind:→ 240
- 118: D53 ← double[](TState.fnResultBytes(X0, 0), 0);
+-117: [d4] ← dist_x2(X0, D30, D32, D34, 0.1, 0.3, 0.1); X29 ← stackRest; unwind:→ 240
+ 118: D53 ← double[](TState.fnResultBytes(X0, 0), 4);
  119: TState.clearResultTemplates(X0);
  120: test X29 == null; T:→ 123
  121: X55 ← newStackEntry(⟦sample_bench_2.r8t+2:67_26 distance10 = dist(pt, _t0) ∥ keep=I4, b0=D30, b1=D32, b2=D34, b3=I36, distance0=D25, distance1=D27, distance2=D37, distance3=D39, distance4=D41, distance5=D43, distance6=D45, distance7=D47, distance8=D49, distance9=D51⟧);
@@ -264,25 +264,25 @@ cgtest_x0(i1):
 -167: test I29 == 0; F:→ 234
  168: test I4 == 0; T:→ 234
  169: I59 ← Math.floorMod(I36, I4);
- 170: X60 ← RecordLayout.alloc(*{b0: d4, b1: d12, b2: d20, b3: i0, class: b28, distance0: d36, distance1: d44, distance10: d52, distance2: d60, distance3: d68, distance4: d76, distance5: d84, distance6: d92, distance7: d100, distance8: d108, distance9: d116, filter: i32}@xxxx, X0, 0);
- 171: Frame7i2x.d0.set(X60, D30);
- 172: Frame7i2x.d1.set(X60, D32);
- 173: Frame7i2x.d2.set(X60, D34);
- 174: Frame7i2x.i0.set(X60, I36);
+ 170: X60 ← Frame.layoutOrReplacement.set+return0(Frame0i2x.x0.set+return0(newFrame0i2x(X0), MemoryHelper.allocByteArray(X0, 124)), *{b0: d4, b1: d12, b2: d20, b3: i0, class: b28, distance0: d36, distance1: d44, distance10: d52, distance2: d60, distance3: d68, distance4: d76, distance5: d84, distance6: d92, distance7: d100, distance8: d108, distance9: d116, filter: i32}@xxxx);
+ 171: setDouble[](Frame0i2x.x0(X60), 4, D30);
+ 172: setDouble[](Frame0i2x.x0(X60), 12, D32);
+ 173: setDouble[](Frame0i2x.x0(X60), 20, D34);
+ 174: setInt[](Frame0i2x.x0(X60), 0, I36);
  175: test I57 isUint8; F:→ 233
- 176: setUint8[](Frame7i2x.x0(X60), 0, I57);
- 177: setDouble[](Frame7i2x.x0(X60), 8, D25);
- 178: setDouble[](Frame7i2x.x0(X60), 16, D27);
- 179: setDouble[](Frame7i2x.x0(X60), 24, D53);
- 180: setDouble[](Frame7i2x.x0(X60), 32, D37);
- 181: setDouble[](Frame7i2x.x0(X60), 40, D39);
- 182: setDouble[](Frame7i2x.x0(X60), 48, D41);
- 183: setDouble[](Frame7i2x.x0(X60), 56, D43);
- 184: setDouble[](Frame7i2x.x0(X60), 64, D45);
- 185: setDouble[](Frame7i2x.x0(X60), 72, D47);
- 186: setDouble[](Frame7i2x.x0(X60), 80, D49);
- 187: setDouble[](Frame7i2x.x0(X60), 88, D51);
- 188: setInt[](Frame7i2x.x0(X60), 4, I59);
+ 176: setUint8[](Frame0i2x.x0(X60), 28, I57);
+ 177: setDouble[](Frame0i2x.x0(X60), 36, D25);
+ 178: setDouble[](Frame0i2x.x0(X60), 44, D27);
+ 179: setDouble[](Frame0i2x.x0(X60), 52, D53);
+ 180: setDouble[](Frame0i2x.x0(X60), 60, D37);
+ 181: setDouble[](Frame0i2x.x0(X60), 68, D39);
+ 182: setDouble[](Frame0i2x.x0(X60), 76, D41);
+ 183: setDouble[](Frame0i2x.x0(X60), 84, D43);
+ 184: setDouble[](Frame0i2x.x0(X60), 92, D45);
+ 185: setDouble[](Frame0i2x.x0(X60), 100, D47);
+ 186: setDouble[](Frame0i2x.x0(X60), 108, D49);
+ 187: setDouble[](Frame0i2x.x0(X60), 116, D51);
+ 188: setInt[](Frame0i2x.x0(X60), 32, I59);
  189: test X24 == null; T:→ 195
  190: X24 ← TState.fillStackEntry(X0, X24, ⟦sample_bench_2.r8t+2:28_1 _t0 = classify(f, centroids, keep)⟧, ⟨x0:*@xxxx, Filter(lambda@29:18)⟩, mMemo_h43@xxxx, null);
  191: test X24 == null; T:→ 195
@@ -290,20 +290,20 @@ cgtest_x0(i1):
  193: test X24 == null; T:→ 195
  194: X20 ← TState.fillStackEntry(X0, X24, ⟦CollectionCore.AtTransformed.at ∥ second=Filter(lambda@29:18)⟧, ⟨⸨Absent; x0:*@xxxx⸩, TransformedLoop(TransformedLambda(TransformedLambda(lambda@19:24⸨img={b0: lambda@37:11⸨xc=d0, yc=d0, scale=d0⸩, b1: lambda@37:11⸨xc=d0, yc=d0, scale=d0⸩, b2: lambda@37:11⸨xc=d0, yc=d0, scale=d0⸩, b3: lambda@14:14⸨size=b0⸩}⸩, lambda@28:11⸨centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=i0⸩), Filter(lambda@29:18)), SaveUnordered), x0:*[]@xxxx⟩, mMemo_h46@xxxx, null);
 -195: X24 ← null;
- 196: test int[](Frame7i2x.x0(X60), 4) == 0; T:→ 199
+ 196: test int[](Frame0i2x.x0(X60), 32) == 0; T:→ 199
  197: dropRef{X60};
  198: X60 ← Absent;
 -199: test X20 == null; T:→ 202
  200: addRef(X21); X3 ← newStackEntry(⟦LoopCore.NextStateTransformedLoop.at ∥ transformed=TransformedLoop(TransformedLambda(TransformedLambda(lambda@19:24⸨img={b0: lambda@37:11⸨xc=D7, yc=D9, scale=D5⸩, b1: lambda@37:11⸨xc=D11, yc=D13, scale=D5⸩, b2: lambda@37:11⸨xc=D15, yc=D17, scale=D5⸩, b3: lambda@14:14⸨size=I1⸩}⸩, lambda@28:11⸨centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4⸩), Filter(lambda@29:18)), SaveUnordered), state=X21⟧);
  201: X3 ← TState.fillStackEntry(X0, X20, X3, ⟨x0:*[]@xxxx, TransformedLoop(TransformedLambda(TransformedLambda(lambda@19:24⸨img={b0: lambda@37:11⸨xc=d0, yc=d0, scale=d0⸩, b1: lambda@37:11⸨xc=d0, yc=d0, scale=d0⸩, b2: lambda@37:11⸨xc=d0, yc=d0, scale=d0⸩, b3: lambda@14:14⸨size=b0⸩}⸩, lambda@28:11⸨centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=i0⸩), Filter(lambda@29:18)), SaveUnordered), BaseIterator(EnumerateValues, [b0, b0], [b0, b0])⟩, mMemo_h43@xxxx, null);
 -202: test X60 instanceof Frame; F:→ 210
- 203: I20 ← Frame1i2x.i0(X21);
+ 203: I20 ← Frame1i1x.i0(X21);
  204: test TState.reserveForChange(X0, *[]x0:*@xxxx@xxxx, X21, iAdd(I20, 1)) == 0; T:→ 233
  205: test X60 instanceof Frame; F:→ 233
  206: test X60 is *{b0: d4, b1: d12, b2: d20, b3: i0, class: b28, distance0: d36, distance1: d44, distance10: d52, distance2: d60, distance3: d68, distance4: d76, distance5: d84, distance6: d92, distance7: d100, distance8: d108, distance9: d116, filter: i32}@xxxx; F:→ 233
  207: X21 ← removeRange*[]x0:*@xxxx@xxxx(X0, X21, I20, 0, 1);
  208: clear*[]x0:*@xxxx@xxxx(X0, X21, I20, iAdd(I20, 1));
- 209: setObject[](Frame1i2x.x0(X21), I20, X60); → 211
+ 209: setObject[](Frame1i1x.x0(X21), I20, X60); → 211
 -210: dropRef{X60};
 -211: test X3 == null; T:→ 19
  212: X20 ← newStackEntry(⟦LoopCore.Iterate.nextState ∥ loop=TransformedLoop(TransformedLambda(TransformedLambda(lambda@19:24⸨img={b0: lambda@37:11⸨xc=D7, yc=D9, scale=D5⸩, b1: lambda@37:11⸨xc=D11, yc=D13, scale=D5⸩, b2: lambda@37:11⸨xc=D15, yc=D17, scale=D5⸩, b3: lambda@14:14⸨size=I1⸩}⸩, lambda@28:11⸨centroids=[[0, 0, 0], [0.6, 0, 0], [0, 0.6, 0], [0, 0, 0.6], [0.55, 0.55, 0.55], [0.2, 0.2, 0], [0.2, 0, 0.2], [0, 0.2, 0.2], [0.1, 0.1, 0.3], [0.3, 0.1, 0.1], [0.1, 0.3, 0.1]], keep=I4⸩), Filter(lambda@29:18)), SaveUnordered), it=BaseIterator(EnumerateValues, [I22, I23], [I1, I1])⟧);
@@ -314,12 +314,12 @@ cgtest_x0(i1):
  217: X2 ← TState.fillStackEntry(X0, X3, ⟦sample_bench_2.r8t+2:27_21 filtered = pipe(_t0, _t1)⟧, ⟨{count: b0, last: x0:*@xxxx}⟩, mMemo_x@xxxx, null);
 -218: test X21 is *[]x0:*@xxxx@xxxx; F:→ 280
  219: dropRef{X19};
- 220: I3 ← Frame1i2x.i0(X21);
+ 220: I3 ← Frame1i1x.i0(X21);
  221: X19 ← null;
  222: test I3 < 1; T:→ 280
- 223: test Frame1i2x.i0(X21) < I3; T:→ 280
- 224: I1 ← Frame1i2x.i0(X21);
- 225: X3 ← Value.fromArray(Frame1i2x.x0(X21), iSub(I3, 1));
+ 223: test Frame1i1x.i0(X21) < I3; T:→ 280
+ 224: I1 ← Frame1i1x.i0(X21);
+ 225: X3 ← Value.fromArray(Frame1i1x.x0(X21), iSub(I3, 1));
  226: addRef{X3} dropRef{X21};
  227: TState.setResultTemplates(X0, [{count: i0, last: x0:*@xxxx}]);
  228: X4 ← TState.fnResults(X0, 1);
@@ -394,8 +394,8 @@ at_x1(lambda@47:40⸨xy=[d1, d2]⸩, lambda@37:11⸨xc=d3, yc=d4, scale=d5⸩):
   7: test Double.isNaN(D11) != 0; T:→ 13
   8: D11 ← dDiv(1, dAdd(D11, 1));
   9: test Double.isNaN(D11) != 0; T:→ 13
- 10: TState.setResultTemplates(X0, [d0]);
- 11: setDouble[](TState.fnResultBytes(X0, 8), 0, D11);
+ 10: TState.setResultTemplates(X0, [d4]);
+ 11: setDouble[](TState.fnResultBytes(X0, 12), 4, D11);
  12: return
 -13: X11 ← newStackEntry(⟦sample_bench_2.r8t+2:47_0 xy = unlambda@47:40(_self) ∥ _self=lambda@47:40⸨xy=[D1, D3]⸩, b=lambda@37:11⸨xc=D5, yc=D7, scale=D9⸩⟧);
  14: X1 ← TState.fillStackEntry(X0, null, X11, ⟨d0⟩, mMemo_x@xxxx, null);
@@ -409,9 +409,9 @@ dist_x2([d1, d2, d3], [d4, d5, d6]):
  3: D3 ← dSub(D9, D3);
  4: D5 ← dSub(D11, D5);
  5: D1 ← dAdd(dAdd(dMul(D1, D1), dMul(D3, D3)), dMul(D5, D5));
- 6: TState.setResultTemplates(X0, [d0]);
- 7: setDouble[](TState.fnResultBytes(X0, 8), 0, D1);
+ 6: TState.setResultTemplates(X0, [d4]);
+ 7: setDouble[](TState.fnResultBytes(X0, 12), 4, D1);
  8: return
 ---
-allocated=6721672/80021, peak=8395
+allocated=7361400/80019, peak=8367
 */

@@ -96,15 +96,14 @@ class Evolver {
       return result;
     }
 
-    /// Will be called exactly once on each frame that we replaced, to release its pointers
-    /// \*except\* for arrays that were shared with its replacement.
-    void clearOriginal(Frame f, RefVisitor releaseVisitor) {
+    /// Will be called exactly once on each frame that we replaced, to clear any arrays that were
+    /// shared with its replacement (so that they are not released when the Frame is released).
+    void clearShared(Frame f) {
       if (sharedArrayElements != null) {
         // Clear any fields in f that were arrays shared by its replacement; then it will be safe to
         // do the usual release.
         ((VArrayLayout) oldLayout).clearElementArrays(f, sharedArrayElements);
       }
-      long unused = oldLayout.visitRefs(f, releaseVisitor);
     }
   }
 
@@ -305,7 +304,7 @@ class Evolver {
     Pending(FrameLayout layout) {
       layout.setPending(this, null);
       layouts.add(layout);
-      builder = layout.template().toBuilder();
+      builder = layout.template.toBuilder();
       isVarray = layout instanceof VArrayLayout;
     }
 
@@ -317,7 +316,7 @@ class Evolver {
         // update our template accordingly.
         layout.setPending(this, null);
         layouts.add(layout);
-        evolve(layout.template().toBuilder(), layout instanceof VArrayLayout);
+        evolve(layout.template.toBuilder(), layout instanceof VArrayLayout);
       } else if (other != this) {
         // We need to merge two Pendings; just transfer all of the other Pending's layouts to this
         // Pending, and merge its template with ours.
@@ -391,7 +390,7 @@ class Evolver {
       // of our layouts is an exact match and can just be returned.
       if (builder instanceof Template) {
         for (FrameLayout layout : layouts) {
-          if (isVarray == (layout instanceof VArrayLayout) && layout.template() == builder) {
+          if (isVarray == (layout instanceof VArrayLayout) && layout.template == builder) {
             return layout;
           }
         }
@@ -400,11 +399,11 @@ class Evolver {
       TemplateBuilder.VarAllocator allocator =
           isVarray
               ? new VArrayLayout.VarAllocator()
-              : RecordLayout.VarAllocator.newForRecordLayout().setDropToBeSetFromUnions();
+              : new RecordLayout.VarAllocator().setDropToBeSetFromUnions();
       Template template = builder.build(allocator);
       // Second check: do any of our layouts match the template we built?
       for (FrameLayout layout : layouts) {
-        if (isVarray == (layout instanceof VArrayLayout) && template.equals(layout.template())) {
+        if (isVarray == (layout instanceof VArrayLayout) && template.equals(layout.template)) {
           return layout;
         }
       }

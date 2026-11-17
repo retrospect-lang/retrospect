@@ -166,17 +166,16 @@ truth is that
 *   The VM wouldn't usually introduce a frame with such a simple template; its
     current threshold is closer to eight fields.
 
-*   There isn't actually a `Frame2d` subclass. There are currently 11 frame
-    subclasses of varying sizes, and if we were laying out a frame with template
-    `Lambda31(d0, d1)` we would use `Frame5i2x`. That subclass has 5 int fields
-    and 2 Object fields; we would use stupid Java tricks to alias a pair of the
-    int fields to store each of the doubles, and the remaining int field and
-    Object fields would be unused.
+*   There isn't actually a `Frame2d` subclass. There are about a dozen Frame
+    subclasses of varying sizes; the sizes used depend on details of the underlying
+    JVM (such as how many bytes are used for pointers, array headers, and object
+    headers).  Larger frames actually store most of their field data in `byte[]` and
+    `Object[]` arrays, which gives the flexibility to accommodate any combination of
+    field types.
 
 *   Because RecordLayout uses templates where the NumVar index is the byte
-    offset of the field, and double fields need to be aligned, and the first int
-    field isn't double aligned, the template for this layout would actually be
-    `Lambda31(d4, d12)`.
+    offset of the field, and adjustments are made to ensure that doubles are aligned,
+    the template for this layout might actually be something like `Lambda31(d4, d12)`.
 
 ## FrameLayout Evolution
 
@@ -188,7 +187,7 @@ and `b` were doubles (so we chose the `Frame2d` layout described above), but in
 some subsequent executions they were pairs of doubles, the VM would switch to a
 layout with template `Lambda31(b0⸨0:d4; 1:[d4, d12]⸩, b1⸨0:d20; 1:[d20, d28]⸩)`
 (where each element is a tagged union of a double or a pair of doubles —
-requiring a frame class with at least 9 int fields).
+requiring a frame with at least 36 bytes for numeric fields).
 
 Generating byte codes to handle multiple layouts for each variable doesn't scale
 well, so instead we impose a constraint: at any point in program execution, each

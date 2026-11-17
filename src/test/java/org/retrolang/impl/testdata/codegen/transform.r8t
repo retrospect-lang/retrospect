@@ -20,11 +20,11 @@ transform_x0([d1, i2], ⸨False; x3:String⸩):
   7: test Double.isNaN(D7) != 0; T:→ 17
   8: D7 ← Math.log10(D7);
   9: test Double.isNaN(D7) != 0; T:→ 17
- 10: TState.setResultTemplates(X0, [[d0, d8, ⸨False; x0:String⸩]]);
+ 10: TState.setResultTemplates(X0, [[d4, d12, ⸨False; x0:String⸩]]);
  11: X1 ← TState.fnResults(X0, 1);
- 12: X2 ← TState.fnResultBytes(X0, 16);
- 13: setDouble[](X2, 0, D5);
- 14: setDouble[](X2, 8, D7);
+ 12: X2 ← TState.fnResultBytes(X0, 20);
+ 13: setDouble[](X2, 4, D5);
+ 14: setDouble[](X2, 12, D7);
  15: setObject[](X1, 0, X4);
  16: return
 -17: X5 ← newStackEntry(⟦transform.r8t+0:6_0 _t0 = pipe(nums, lambda@6:15) ∥ nums=[D1, I3], tag=⸨False; X4⸩⟧);
@@ -33,5 +33,5 @@ transform_x0([d1, i2], ⸨False; x3:String⸩):
  20: TState.setUnwoundFrom(X0, target:transform_x0);
  21: return
 ---
-allocated=496/19, peak=368
+allocated=464/19, peak=336
 */

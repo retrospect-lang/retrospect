@@ -47,7 +47,7 @@ spectral_x0(i1):
    3: test TState.reserveForChange(X0, *[]d0@xxxx, null, I1) == 0; T:→ 107
    4: X2 ← null;
    5: X3 ← alloc*[]d0@xxxx(X0, I1);
-   6: ArrayUtil.bytesFillD(Frame1i2x.x0(X3), 0, I1, 1);
+   6: ArrayUtil.bytesFillD(Frame1i1x.x0(X3), 0, I1, 1);
    7: X1 ← null;
    8: X5 ← None;
    9: I4 ← 1; → 11
@@ -92,36 +92,36 @@ spectral_x0(i1):
   48: X2 ← TState.fillStackEntry(X0, X1, ⟦spectral_norm.r8t+3:13_3 _t0 = iterate(_t0, EnumerateValues, loop@13, loop@13_state⸨u=u, v=v⸩)⟧, ⟨d0⟩, mMemo_x@xxxx, null);
 - 49: X1 ← null;
   50: test X3 is *[]d0@xxxx; F:→ 104
-  51: test Frame1i2x.i0(X3) == Frame1i2x.i0(X5); F:→ 104
+  51: test Frame1i1x.i0(X3) == Frame1i1x.i0(X5); F:→ 104
   52: D8 ← 0;
   53: I1 ← -1;
-  54: I4 ← Frame1i2x.i0(X3);
+  54: I4 ← Frame1i1x.i0(X3);
 = 55: I6 ← iAdd(I1, 1);
   56: test I6 < I4; F:→ 62
   57: I7 ← iAdd(I6, 1);
   58: test I7 < 1; T:→ 89
-  59: test Frame1i2x.i0(X5) < I7; T:→ 89
-  60: D8 ← dAdd(D8, dMul(double[](Frame1i2x.x0(X3), iShl(I6, 3)), double[](Frame1i2x.x0(X5), iShl(iSub(I7, 1), 3))));
+  59: test Frame1i1x.i0(X5) < I7; T:→ 89
+  60: D8 ← dAdd(D8, dMul(double[](Frame1i1x.x0(X3), iShl(I6, 3)), double[](Frame1i1x.x0(X5), iShl(iSub(I7, 1), 3))));
   61: I1 ← I6; → 55
-- 62: test Frame1i2x.i0(X5) == Frame1i2x.i0(X5); F:→ 89
+- 62: test Frame1i1x.i0(X5) == Frame1i1x.i0(X5); F:→ 89
   63: dropRef{X3};
   64: D3 ← 0;
   65: I1 ← -1;
-  66: I6 ← Frame1i2x.i0(X5);
+  66: I6 ← Frame1i1x.i0(X5);
 = 67: I7 ← iAdd(I1, 1);
   68: test I7 < I6; F:→ 74
   69: I10 ← iAdd(I7, 1);
   70: test I10 < 1; T:→ 83
-  71: test Frame1i2x.i0(X5) < I10; T:→ 83
-  72: D3 ← dAdd(D3, dMul(double[](Frame1i2x.x0(X5), iShl(I7, 3)), double[](Frame1i2x.x0(X5), iShl(iSub(I10, 1), 3))));
+  71: test Frame1i1x.i0(X5) < I10; T:→ 83
+  72: D3 ← dAdd(D3, dMul(double[](Frame1i1x.x0(X5), iShl(I7, 3)), double[](Frame1i1x.x0(X5), iShl(iSub(I10, 1), 3))));
   73: I1 ← I7; → 67
 - 74: D10 ← dDiv(D8, D3);
   75: test Double.isNaN(D10) != 0; T:→ 83
   76: D10 ← Math.sqrt(D10);
   77: test Double.isNaN(D10) != 0; T:→ 83
   78: dropRef{X5};
-  79: TState.setResultTemplates(X0, [d0]);
-  80: setDouble[](TState.fnResultBytes(X0, 8), 0, D10);
+  79: TState.setResultTemplates(X0, [d4]);
+  80: setDouble[](TState.fnResultBytes(X0, 12), 4, D10);
   81: TState.setStackRest(X0, X2);
   82: return
 - 83: X7 ← newStackEntry(⟦LoopCore.Iterate.afterNextState ∥ state=D3, loop=TransformedLoop(ArrayAccessor(X5, EnumerateAllKeys), TransformedLoop(MatchFinder(X5, EnumerateValues), TransformedLoop(⟦`multiply:2`⟧, Sum(0)))), it=SimpleRangeIterator(I1, I6)⟧);
@@ -157,21 +157,21 @@ spectral_x0(i1):
 multiply_A_x1(x1:*[]@xxxx):
   1: CodeGenTarget.incrementCallCount(target:multiply_A_x1);
   2: test X1 is *[]d0@xxxx; F:→ 58
-  3: I2 ← Frame1i2x.i0(X1);
+  3: I2 ← Frame1i1x.i0(X1);
   4: test I2 == 0; T:→ 58
   5: test TState.reserveForChange(X0, *[]d0@xxxx, null, I2) == 0; T:→ 58
   6: X4 ← alloc*[]d0@xxxx(X0, I2);
   7: I3 ← 1; → 9
 = 8: test I2 < I3; T:→ 38
 - 9: I5 ← Math.addExact(I3, 1); ArithmeticException:→ 53
- 10: I6 ← Frame1i2x.i0(X1);
- 11: test Frame1i2x.i0(X1) == I6; F:→ 53
- 12: I7 ← Frame1i2x.i0(X1);
+ 10: I6 ← Frame1i1x.i0(X1);
+ 11: test Frame1i1x.i0(X1) == I6; F:→ 53
+ 12: I7 ← Frame1i1x.i0(X1);
  13: D8 ← 0;
  14: I10 ← -1;
 =15: I11 ← iAdd(I10, 1);
  16: test I11 < I7; F:→ 34
- 17: D12 ← double[](Frame1i2x.x0(X1), iShl(I11, 3));
+ 17: D12 ← double[](Frame1i1x.x0(X1), iShl(I11, 3));
  18: I14 ← iAdd(I11, 1);
  19: I14 ← Math.addExact(1, Math.subtractExact(I14, 1)); ArithmeticException:→ 42
  20: I15 ← Math.addExact(I3, I14); ArithmeticException:→ 42
@@ -189,8 +189,8 @@ multiply_A_x1(x1:*[]@xxxx):
  32: D8 ← dAdd(D8, D12);
  33: I10 ← I11; → 15
 -34: test I3 < 1; T:→ 42
- 35: test Frame1i2x.i0(X4) < I3; T:→ 42
- 36: setDouble[](Frame1i2x.x0(X4), iShl(iSub(I3, 1), 3), D8);
+ 35: test Frame1i1x.i0(X4) < I3; T:→ 42
+ 36: setDouble[](Frame1i1x.x0(X4), iShl(iSub(I3, 1), 3), D8);
  37: I3 ← I5; → 8
 -38: dropRef{X1};
  39: TState.setResultTemplates(X0, [x0:*[]@xxxx]);
@@ -221,21 +221,21 @@ multiply_A_x1(x1:*[]@xxxx):
 multiply_At_x2(x1:*[]@xxxx):
   1: CodeGenTarget.incrementCallCount(target:multiply_At_x2);
   2: test X1 is *[]d0@xxxx; F:→ 58
-  3: I2 ← Frame1i2x.i0(X1);
+  3: I2 ← Frame1i1x.i0(X1);
   4: test I2 == 0; T:→ 58
   5: test TState.reserveForChange(X0, *[]d0@xxxx, null, I2) == 0; T:→ 58
   6: X4 ← alloc*[]d0@xxxx(X0, I2);
   7: I3 ← 1; → 9
 = 8: test I2 < I3; T:→ 38
 - 9: I5 ← Math.addExact(I3, 1); ArithmeticException:→ 53
- 10: I6 ← Frame1i2x.i0(X1);
- 11: test Frame1i2x.i0(X1) == I6; F:→ 53
- 12: I7 ← Frame1i2x.i0(X1);
+ 10: I6 ← Frame1i1x.i0(X1);
+ 11: test Frame1i1x.i0(X1) == I6; F:→ 53
+ 12: I7 ← Frame1i1x.i0(X1);
  13: D8 ← 0;
  14: I10 ← -1;
 =15: I11 ← iAdd(I10, 1);
  16: test I11 < I7; F:→ 34
- 17: D12 ← double[](Frame1i2x.x0(X1), iShl(I11, 3));
+ 17: D12 ← double[](Frame1i1x.x0(X1), iShl(I11, 3));
  18: I14 ← iAdd(I11, 1);
  19: I14 ← Math.addExact(1, Math.subtractExact(I14, 1)); ArithmeticException:→ 42
  20: I15 ← Math.addExact(I14, I3); ArithmeticException:→ 42
@@ -253,8 +253,8 @@ multiply_At_x2(x1:*[]@xxxx):
  32: D8 ← dAdd(D8, D12);
  33: I10 ← I11; → 15
 -34: test I3 < 1; T:→ 42
- 35: test Frame1i2x.i0(X4) < I3; T:→ 42
- 36: setDouble[](Frame1i2x.x0(X4), iShl(iSub(I3, 1), 3), D8);
+ 35: test Frame1i1x.i0(X4) < I3; T:→ 42
+ 36: setDouble[](Frame1i1x.x0(X4), iShl(iSub(I3, 1), 3), D8);
  37: I3 ← I5; → 8
 -38: dropRef{X1};
  39: TState.setResultTemplates(X0, [x0:*[]@xxxx]);
@@ -282,5 +282,5 @@ multiply_At_x2(x1:*[]@xxxx):
  61: TState.setUnwoundFrom(X0, target:multiply_At_x2);
  62: return
 ---
-allocated=2017296/86, peak=147624
+allocated=2016312/86, peak=147468
 */

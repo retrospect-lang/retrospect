@@ -142,5 +142,5 @@ fib_x0([i1⸨0:False; 1:True⸩, i2⸨0:False; 1:True⸩, i3⸨0:False; 1:True�
             ⟦binary_fib.r8t+5:14_9 _t1 = fib(m2) ∥ _t0=[False, False, True]⟧
 ⟦binary_fib.r8t+5:7_3 trace n1 ∥ n1=False⟧
 ---
-allocated=1184/33, peak=1112
+allocated=1032/33, peak=960
 */

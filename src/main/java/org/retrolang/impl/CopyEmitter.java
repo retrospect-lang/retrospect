@@ -171,7 +171,7 @@ class CopyEmitter {
               Register tmpRegister = codeGen.cb.newRegister(Frame.class);
               FrameLayout frameLayout = dstVar.frameLayout();
               if (frameLayout instanceof RecordLayout layout) {
-                assert layout.template.baseType == srcBaseType;
+                assert layout.template.baseType() == srcBaseType;
                 codeGen.emitSet(tmpRegister, layout.emitAlloc(codeGen));
                 layout
                     .copyTo(tmpRegister)

@@ -498,7 +498,7 @@ private function divMagByU32(mag=, denom) {
  38: r LoopCore.Iterate // pidigits.r8t+3:263_10 _t0 = iterate(_t0, EnumerateValues, loop@263⸨k=k⸩, loop@263_state⸨carry=carry, mag=mag⸩)
  39: iterate_r23 (38)
 ---
-allocated=112486192/263136, peak=42875
+allocated=111635952/262679, peak=42643
 $0 = *[]b0
 $1 = *[]U32(i0)
 */

@@ -63,7 +63,7 @@ function multiply_A_At(v) = multiply_At(multiply_A(v))
  26: r LoopCore.Iterate // LoopCore.enumerateDefault // LoopCore.PipeCollectionCollector.enumerate // spectral_norm.r8t+3:12_10 vv = pipe(_t0, _t1)
  27: iterate_r13 (26)
 ---
-allocated=576136/9467, peak=25408
+allocated=558376/9379, peak=25264
 $0 = *[]d0
 $1 = *[]d0
 */

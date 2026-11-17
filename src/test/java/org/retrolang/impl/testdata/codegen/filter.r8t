@@ -28,14 +28,14 @@ filtered_x0([d1, d2, d3]):
  17: I1 ← 0; → 20
 -18: D13 ← 0;
  19: I1 ← 1;
--20: TState.setResultTemplates(X0, [[i0⸨0:d8; 1:Absent⸩, i4⸨0:d16; 1:Absent⸩, i24⸨0:d32; 1:Absent⸩]]);
- 21: X2 ← TState.fnResultBytes(X0, 40);
- 22: setDouble[](X2, 8, D7);
- 23: setDouble[](X2, 16, D10);
- 24: setDouble[](X2, 32, D13);
+-20: TState.setResultTemplates(X0, [[i0⸨0:d4; 1:Absent⸩, i12⸨0:d20; 1:Absent⸩, i16⸨0:d28; 1:Absent⸩]]);
+ 21: X2 ← TState.fnResultBytes(X0, 36);
+ 22: setDouble[](X2, 4, D7);
+ 23: setDouble[](X2, 20, D10);
+ 24: setDouble[](X2, 28, D13);
  25: setInt[](X2, 0, I9);
- 26: setInt[](X2, 4, I12);
- 27: setInt[](X2, 24, I1);
+ 26: setInt[](X2, 12, I12);
+ 27: setInt[](X2, 16, I1);
  28: return
 -29: X7 ← newStackEntry(⟦filter.r8t+0:4_0 _t0 = pipe(nums, ⟦`sqrt:1`⟧) ∥ nums=[D1, D3, D5]⟧);
  30: X1 ← TState.fillStackEntry(X0, null, X7, ⟨[⸨d0; Absent⸩, ⸨d0; Absent⸩, ⸨d0; Absent⸩]⟩, mMemo_x@xxxx, null);
@@ -43,5 +43,5 @@ filtered_x0([d1, d2, d3]):
  32: TState.setUnwoundFrom(X0, target:filtered_x0);
  33: return
 ---
-allocated=336/13, peak=232
+allocated=312/13, peak=216
 */

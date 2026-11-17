@@ -14,5 +14,5 @@ isNegative_x0(i1):
  6: setObject[](TState.fnResults(X0, 1), 0, X1);
  7: return
 ---
-allocated=152/6, peak=48
+allocated=144/6, peak=48
 */

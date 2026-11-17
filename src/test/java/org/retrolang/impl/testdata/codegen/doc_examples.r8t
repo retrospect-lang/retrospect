@@ -13,10 +13,10 @@ norm_x0(x1:*[]@xxxx):
   2: test X1 is *[]b0@xxxx; F:→ 23
   3: I2 ← 0;
   4: I3 ← -1;
-  5: I4 ← Frame1i2x.i0(X1);
+  5: I4 ← Frame1i1x.i0(X1);
 = 6: I5 ← iAdd(I3, 1);
   7: test I5 < I4; F:→ 13
-  8: I6 ← uint8[](Frame1i2x.x0(X1), I5);
+  8: I6 ← uint8[](Frame1i1x.x0(X1), I5);
   9: I6 ← Math.multiplyExact(I6, I6); ArithmeticException:→ 19
  10: I6 ← Math.addExact(I2, I6); ArithmeticException:→ 19
  11: I2 ← I6;
@@ -24,8 +24,8 @@ norm_x0(x1:*[]@xxxx):
 -13: D5 ← Math.sqrt(I2);
  14: test Double.isNaN(D5) != 0; T:→ 19
  15: dropRef{X1};
- 16: TState.setResultTemplates(X0, [d0]);
- 17: setDouble[](TState.fnResultBytes(X0, 8), 0, D5);
+ 16: TState.setResultTemplates(X0, [d4]);
+ 17: setDouble[](TState.fnResultBytes(X0, 12), 4, D5);
  18: return
 -19: X5 ← newStackEntry(⟦LoopCore.Iterate.afterNextState ∥ state=I2, loop=TransformedLoop(ArrayAccessor(X1, EnumerateValues), TransformedLoop(lambda@6:30, Sum(0))), it=SimpleRangeIterator(I3, I4)⟧);
  20: X1 ← TState.fillStackEntry(X0, null, X5, ⟨b0⟩, lmMemo_17@xxxx, null);
@@ -37,5 +37,5 @@ norm_x0(x1:*[]@xxxx):
  26: TState.setUnwoundFrom(X0, target:norm_x0);
  27: return
 ---
-allocated=152/6, peak=24
+allocated=144/6, peak=24
 */

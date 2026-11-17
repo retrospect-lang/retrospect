@@ -90,7 +90,7 @@ public class TemplateBuilderTest {
 
   /// Builds a template using RecordLayout.VarAllocator.
   private Template toRecordTemplate(TemplateBuilder builder) {
-    return builder.build(RecordLayout.VarAllocator.newForRecordLayout());
+    return builder.build(new RecordLayout.VarAllocator());
   }
 
   /// Since we don't have real Frames yet, this provides a Value with a specified layout(), and

@@ -18,16 +18,16 @@ sumSqDistance_x0([d1, d2], x3:*[]@xxxx):
   2: test X5 is *[]b0⸨0:[i1, d2]; 1:Absent⸩@xxxx; F:→ 16
   3: D6 ← 0;
   4: I8 ← -1;
-  5: I9 ← Frame1i4x.i0(X5);
+  5: I9 ← Frame1i1x.i0(X5);
 = 6: I8 ← iAdd(I8, 1);
   7: test I8 < I9; F:→ 12
-  8: test uint8[](Frame1i4x.x0(X5), I8) 1 (< 2); T:→ 6
-  9: D10 ← dSub(D1, int[](Frame1i4x.x1(X5), iShl(I8, 2)));
- 10: D12 ← dSub(D3, double[](Frame1i4x.x2(X5), iShl(I8, 3)));
+  8: test uint8[](Frame1i1x.x0(X5), I8) 1 (< 2); T:→ 6
+  9: D10 ← dSub(D1, int[](Frame1i2x.x1(X5), iShl(I8, 2)));
+ 10: D12 ← dSub(D3, double[](Frame1i3x.x2(X5), iShl(I8, 3)));
  11: D6 ← dAdd(D6, dAdd(dMul(D10, D10), dMul(D12, D12))); → 6
 -12: dropRef{X5};
- 13: TState.setResultTemplates(X0, [d0]);
- 14: setDouble[](TState.fnResultBytes(X0, 8), 0, D6);
+ 13: TState.setResultTemplates(X0, [d4]);
+ 14: setDouble[](TState.fnResultBytes(X0, 12), 4, D6);
  15: return
 -16: X6 ← newStackEntry(⟦varray.r8t+0:11_0 x, y = unarray2(_a0) ∥ _a0=[D1, D3], pts=X5⟧);
  17: X1 ← TState.fillStackEntry(X0, null, X6, ⟨d0⟩, mMemo_x@xxxx, null);
@@ -35,5 +35,5 @@ sumSqDistance_x0([d1, d2], x3:*[]@xxxx):
  19: TState.setUnwoundFrom(X0, target:sumSqDistance_x0);
  20: return
 ---
-allocated=20336/772, peak=96
+allocated=19296/770, peak=96
 */

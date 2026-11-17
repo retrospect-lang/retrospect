@@ -94,5 +94,5 @@ recursiveFib_x0(i1):
             ... (4) ...
 ⟦trace.r8t+0:10_10 trace n ∥ n=8, r1=21, r2=13⟧
 ---
-allocated=1976/51, peak=1904
+allocated=1696/51, peak=1624
 */

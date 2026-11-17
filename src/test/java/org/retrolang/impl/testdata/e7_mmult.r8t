@@ -16,5 +16,5 @@ function mmult(x, y) {
 /* RUN () RETURNS
 ReshapedArray([2, 1], [18, 1])
 ---
-allocated=15184/579, peak=144
+allocated=14336/579, peak=144
 */

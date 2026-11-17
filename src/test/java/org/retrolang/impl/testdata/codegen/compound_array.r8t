@@ -44,9 +44,9 @@ sumSqDistance_x0([d1, d2], [i3⸨0:[-1, -1]; 1:Absent⸩, i4⸨0:[-1, 0]; 1:Abse
 -27: D12 ← dSub(D1, I13);
  28: D14 ← dSub(D3, I14);
  29: D9 ← dAdd(D9, dAdd(dMul(D12, D12), dMul(D14, D14))); → 4
--30: TState.setResultTemplates(X0, [d0]);
- 31: setDouble[](TState.fnResultBytes(X0, 8), 0, D9);
+-30: TState.setResultTemplates(X0, [d4]);
+ 31: setDouble[](TState.fnResultBytes(X0, 12), 4, D9);
  32: return
 ---
-allocated=12264/454, peak=96
+allocated=11200/452, peak=96
 */

@@ -277,7 +277,7 @@ class StackEntryBlock extends Block.NonTerminal {
     // We've waited as late as possible, now it's time to choose the RecordLayout
     // vars maps register index to a NumVar or RefVar in the layout template
     SmallIntMap.Builder<Template> vars = new SmallIntMap.Builder<>();
-    RecordLayout.VarAllocator alloc = RecordLayout.VarAllocator.newForRecordLayout();
+    RecordLayout.VarAllocator alloc = new RecordLayout.VarAllocator();
     Template.Compound t = (Template.Compound) allocate(rhs, vars, alloc);
     RecordLayout layout = RecordLayout.newForStackEntry(t, alloc);
     // Any registers that we addRef'd should be among those we are saving!

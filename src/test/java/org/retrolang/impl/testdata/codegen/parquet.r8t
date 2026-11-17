@@ -94,7 +94,7 @@ countBigTips_x0(x1:PQCollection, i2):
             ⟦ParquetCore.NextPQIterator.waitFor⟧
 ⟦readPQ ∥ fileNames="yellow_tripdata_2025-02.parquet", select="tip_amount", filter="(tip_amount isNotNull)", limit=None⟧
 ---
-allocated=9269200/28926, peak=4227696
+allocated=9184216/27916, peak=4227544
 */
 
 

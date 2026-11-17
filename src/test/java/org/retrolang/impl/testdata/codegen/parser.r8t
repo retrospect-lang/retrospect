@@ -63,5 +63,5 @@ aoc1_x0(x1:String):
  40: TState.setUnwoundFrom(X0, target:aoc1_x0);
  41: return
 ---
-allocated=816/14, peak=0
+allocated=576/14, peak=0
 */

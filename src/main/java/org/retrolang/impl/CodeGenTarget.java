@@ -148,13 +148,12 @@ class CodeGenTarget {
     this.link = link;
     this.codeGen = new CodeGen(group, this);
     RegisterAllocator argsAlloc = new RegisterAllocator(codeGen.cb, true);
-    RecordLayout.VarAllocator resultsAlloc =
-        RecordLayout.VarAllocator.newWithAlignedDoubles().setUpgradeSubInts();
+    RecordLayout.VarAllocator resultsAlloc = new RecordLayout.VarAllocator().setUpgradeSubInts();
     ImmutableList<Template> args = argBuilder.apply(argsAlloc);
     ImmutableList<Template> results = resultBuilder.apply(resultsAlloc);
     this.numJavaArgs = codeGen.cb.numArgs();
-    this.resultObjSize = resultsAlloc.ptrSize();
-    this.resultByteSize = resultsAlloc.byteSize();
+    this.resultObjSize = resultsAlloc.nextPtr();
+    this.resultByteSize = resultsAlloc.numericsByteSize();
     if (previous != null && results.equals(previous.results)) {
       if (args.equals(previous.args)) {
         // The signature hasn't changed, so we can keep the old callSite and existing callers will

@@ -31,5 +31,5 @@ exactlyTwo_x0(i1⸨0:False; 1:True⸩, i2⸨0:False; 1:True⸩, i3⸨0:False; 1:
  13: setInt[](TState.fnResultBytes(X0, 4), 0, I1);
  14: return
 ---
-allocated=216/7, peak=0
+allocated=176/7, peak=0
 */

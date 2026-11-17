@@ -31,5 +31,5 @@ sumSquares_x0(Range(i1, i2)):
  18: TState.setUnwoundFrom(X0, target:sumSquares_x0);
  19: return
 ---
-allocated=3712704/138412, peak=96
+allocated=3256792/138412, peak=88
 */

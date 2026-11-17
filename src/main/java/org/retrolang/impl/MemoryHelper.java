@@ -379,40 +379,58 @@ public class MemoryHelper implements Allocator {
   ///
   /// We try to reuse recently-deallocated arrays to reduce GC, but our odds of finding a free array
   /// of the desired size are limited if there are too many different sizes. We try to improve our
-  /// chances by rounding the array size upwards to the nearest int that is (a) a multiple of unit
-  /// (which must be a power of 2), and (b) of the binary form 1xx0\*.
+  /// chances by rounding `size` upwards to the nearest `i` such that
+  /// * `i` is greater than or equal to `header`,
+  /// * `i + header` is a multiple of `alignment` (which must be a power of 2), and
+  /// * `i + header` has the binary form 1xx0\* (i.e. all bits except the two immediately following
+  ///   the highest bit must be zero).
   ///
-  /// For example, if allocating an array with 4-byte elements the minUnit would be 2 (since Java
-  /// memory allocations are always in 8-byte units), and the allowed sizes are 2, 4, 6, 8, 10, 12,
-  /// 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, ...; all sizes up to 16K will be mapped to one of
-  /// 48 allowed sizes (and all sizes up to 1M will be mapped to one of 72 sizes).
+  /// In other words, the value returned plus `header` will be one of 2, 4, 6, 8, 10, 12, 14, 16,
+  /// 20, 24, 28, 32, 40, 48, 56, 64, 80, ...
+  ///
+  /// Note that `alignment` and `header` are in the same units as `size` (for byte array allocations
+  /// they are all in bytes, while for pointer array allocations they are in units of of
+  /// [SizeOf#PTR] bytes).
+  ///
+  /// For example, if allocating an array of 4-byte pointers with 12-byte array headers and 8-byte
+  /// alignment, `alignment` would be 2 and `header` would be 3, and the possible return values are
+  /// 3, 5, 7, 9, 11, 13, 17, 21, 25, 29, 37, 45, 53, 61, 77, ...; all sizes up to 16K pointers will
+  /// be mapped to one of 47 allowed sizes (and all sizes up to 1M will be mapped to one of 71
+  /// sizes).
   ///
   /// The maximum overhead (extra storage used due to this policy) is less than 25%. The expected
   /// overhead is hard to predict (since it depends on the distribution of requested sizes), but
   /// with uniformly distributed sizes over 1 to 1 million the average overhead is a little over 9%.
-  private static int chooseCapacity(int size, int unit) {
-    assert size > 0 && Integer.bitCount(unit) == 1;
-    int maxAdd = Math.max((Integer.highestOneBit(size) >> 2) - 1, unit - 1);
-    int result = size + maxAdd;
-    if (result < 0) {
-      // If we're close enough to MAX_VALUE to cause overflow, just cap the size at the largest
-      // multiple of unit that is less than or equal to MAX_VALUE, but never less than size.
-      return Math.max(Integer.MAX_VALUE & -unit, size);
+  private static int chooseCapacity(int size, int header, int alignment) {
+    assert size > 0 && Integer.bitCount(alignment) == 1;
+    int toRoundUp = Math.max(size, header) + header;
+    // The bits selected by this mask should be zero in result + header.
+    int mustBeZero = Math.max(Integer.highestOneBit(toRoundUp) >>> 2, alignment) - 1;
+    int rounded = (toRoundUp + mustBeZero) & ~mustBeZero;
+    if (rounded < 0) {
+      // If we're close enough to MAX_VALUE to cause overflow, just cap the result at the largest
+      // multiple of `alignment` that is less than or equal to MAX_VALUE, but never less than
+      // `size`.
+      return Math.max(Integer.MAX_VALUE & -alignment, size);
     } else {
-      return result & ~maxAdd;
+      return rounded - header;
     }
   }
 
   /// Returns the size of byte[] to be used to satisfy a request of the given size. See
   /// [#chooseCapacity] for details of how the result is chosen.
   static int chooseCapacityBytes(int size) {
-    return chooseCapacity(size, 8);
+    return chooseCapacity(size, SizeOf.ARRAY_HEADER, SizeOf.OBJECT_ALIGNMENT);
   }
+
+  private static final int HEADER_SIZE_IN_PTRS =
+      (SizeOf.ARRAY_HEADER + SizeOf.PTR - 1) / SizeOf.PTR;
+  private static final int ALIGNMENT_IN_PTRS = SizeOf.OBJECT_ALIGNMENT / SizeOf.PTR;
 
   /// Returns the size of Object[] to be used to satisfy a request of the given size. See
   /// [#chooseCapacity] for details of how the result is chosen.
   static int chooseCapacityObjects(int size) {
-    return chooseCapacity(size, 2);
+    return chooseCapacity(size, HEADER_SIZE_IN_PTRS, ALIGNMENT_IN_PTRS);
   }
 
   /// Returns true if the given byte[] can reasonably be used to satisfy a request of the given

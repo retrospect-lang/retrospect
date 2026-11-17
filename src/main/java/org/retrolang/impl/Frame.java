@@ -34,37 +34,27 @@ import org.retrolang.util.StringUtil;
 /// layout.
 ///
 /// The remaining fields of a Frame instance can be used to store bytes, ints, doubles, and pointers
-/// as required by the FrameLayout (Frame subclasses only define int fields, but Unsafe methods are
-/// used to reinterpret them as bytes or doubles). Each Frame subclass provides a different
-/// combination of pointer and non-pointer fields, so that each FrameLayout can be paired with a
-/// Frame subclass that best matches its requirements.
-///
-/// If a FrameLayout requires more pointer or non-pointer fields than are available in any Frame
-/// subclass, each instance will use a byte[] and/or Object[] overflow array to store the extras; to
-/// simplify the logic any overflow arrays are always stored in the first one or two pointer fields
-/// (with the byte[] overflow first, if both are required).
+/// as required by the FrameLayout (Frame subclasses only define int and/or long fields, but their
+/// values may be reinterpreted as bytes or (for longs) doubles). Each Frame subclass provides a
+/// different combination of pointer and non-pointer fields, so that each FrameLayout can be paired
+/// with a Frame subclass that best matches its requirements.
 ///
 /// Most of the standard methods (from Value, RefCounted, and Object) are implemented by redirecting
 /// to a corresponding method on the FrameLayout.
 public abstract class Frame extends RefCounted implements Value {
   static final long BASE_SIZE = RefCounted.BASE_SIZE + SizeOf.PTR;
 
-  /// A superclass shared by FrameLayout and Replacement.
-  abstract static class LayoutOrReplacement {
-    /// Implements RefCounted.visitRefs() for a Frame that uses this LayoutOrReplacement.
-    abstract long visitRefs(Frame f, RefVisitor visitor);
-  }
-
   /// The FrameLayout that determines how the remaining fields are interpreted, or a Replacement if
   /// this Frame has been replaced.
-  LayoutOrReplacement layoutOrReplacement;
+  Object layoutOrReplacement;
 
   private static final VarHandle LAYOUT_OR_REPLACEMENT =
-      Handle.forVar(Frame.class, "layoutOrReplacement", LayoutOrReplacement.class);
+      Handle.forVar(Frame.class, "layoutOrReplacement", Object.class);
 
   static final Op GET_LAYOUT_OR_REPLACEMENT =
-      Op.getField(Frame.class, "layoutOrReplacement", LayoutOrReplacement.class);
+      Op.getField(Frame.class, "layoutOrReplacement", Object.class);
   static final Op SET_LAYOUT_OR_REPLACEMENT = GET_LAYOUT_OR_REPLACEMENT.setter().build();
+  static final Op SET_LAYOUT_OR_REPLACEMENT_AND_RETURN = SET_LAYOUT_OR_REPLACEMENT.returningArg(0);
 
   /// Returns the index of this Frame's subclass.
   abstract int frameClassIndex();
@@ -91,14 +81,14 @@ public abstract class Frame extends RefCounted implements Value {
     for (; ; ) {
       // Do the initial checks as cheaply as possible.  If this Frame still has a FrameLayout and
       // the layout hasn't evolved, we're done.
-      LayoutOrReplacement layoutOrReplacement = f.layoutOrReplacement;
+      Object layoutOrReplacement = f.layoutOrReplacement;
       if (layoutOrReplacement instanceof FrameLayout) {
         if (!((FrameLayout) layoutOrReplacement).hasEvolved()) {
           return result;
         }
       }
       // If one or the other of those checks failed we need to be more careful.
-      layoutOrReplacement = (LayoutOrReplacement) LAYOUT_OR_REPLACEMENT.getAcquire(f);
+      layoutOrReplacement = LAYOUT_OR_REPLACEMENT.getAcquire(f);
       if (layoutOrReplacement instanceof FrameLayout) {
         // This must be the same layout we checked earlier; since we didn't take the exit then it
         // must have evolved.
@@ -143,7 +133,7 @@ public abstract class Frame extends RefCounted implements Value {
 
   @Override
   public final FrameLayout layout() {
-    LayoutOrReplacement layoutOrReplacement = this.layoutOrReplacement;
+    Object layoutOrReplacement = this.layoutOrReplacement;
     if (layoutOrReplacement instanceof FrameLayout layout) {
       return layout;
     } else {
@@ -187,15 +177,30 @@ public abstract class Frame extends RefCounted implements Value {
   // RefCounted methods
 
   @Override
-  protected final long visitRefs(RefVisitor visitor) {
-    return layoutOrReplacement.visitRefs(this, visitor);
+  protected long visitRefs(RefVisitor visitor) {
+    Object layoutOrReplacement = this.layoutOrReplacement;
+    if (layoutOrReplacement instanceof Replacement replacement) {
+      visitor.visitRefCounted(replacement.newFrame);
+      if (MemoryHelper.isReleaser(visitor)) {
+        // The original frame's refcount has gone to zero.  Clear it unless the Coordinator has
+        // already done that.
+        replacement.clearOriginal(this, visitor);
+      }
+      // This frame has now been cleared (either by the code above or before we were called); all
+      // that's left is the Frame object itself and the Replacement object.
+      // We've lost our pointer to the original FrameClass (it was in evolution.oldLayout), but
+      // we can recover it from the Frame class.
+      return FrameClass.fromInstance(this).byteSize() + Replacement.OBJ_SIZE;
+    } else {
+      return FrameClass.visitRefs(this, visitor);
+    }
   }
 
   // Object methods
 
   @Override
   public final String toString() {
-    LayoutOrReplacement layoutOrReplacement = this.layoutOrReplacement;
+    Object layoutOrReplacement = this.layoutOrReplacement;
     if (getRefCntForDebugging() != 0 && layoutOrReplacement != null) {
       if (layoutOrReplacement instanceof FrameLayout layout) {
         return layout.toString(this);
@@ -222,9 +227,9 @@ public abstract class Frame extends RefCounted implements Value {
     throw new AssertionError(VALUES_ARENT_HASHABLE);
   }
 
-  static class Replacement extends LayoutOrReplacement {
+  static class Replacement {
 
-    static final long OBJ_SIZE = SizeOf.object(2 * SizeOf.PTR + SizeOf.INT);
+    static final long OBJ_SIZE = SizeOf.object(2 * SizeOf.PTR);
 
     /// The Evolution that prompted this replacement. Used primarily to recover the original
     /// FrameLayout. Set to null after all of the tracker's threads have synced past this
@@ -255,34 +260,9 @@ public abstract class Frame extends RefCounted implements Value {
     void clearOriginal(Frame f, RefVisitor releaseVisitor) {
       Evolution evolution = (Evolution) EVOLUTION.getAndSet(this, null);
       if (evolution != null) {
-        evolution.clearOriginal(f, releaseVisitor);
+        evolution.clearShared(f);
+        FrameClass.visitRefs(f, releaseVisitor);
       }
-    }
-
-    @Override
-    long visitRefs(Frame f, RefVisitor visitor) {
-      visitor.visitRefCounted(newFrame);
-      if (MemoryHelper.isReleaser(visitor)) {
-        // The original frame's refcount has gone to zero.  Clear it unless the Coordinator has
-        // already done that.
-        clearOriginal(f, visitor);
-      } else {
-        // There are currently no other implementations of RefVisitor, so it's hard to be sure what
-        // the right behavior is here.  Since another thread could be clearing f in parallel with
-        // this call we either have to assume that the visitor is OK getting a partially or
-        // completely cleared frame, or skip the visit completely.  For now we'll go ahead and visit
-        // it, but may want to revisit this choice if it actually starts being used.
-        Evolution evolution = this.evolution;
-        if (evolution != null) {
-          // The original hasn't been cleared yet
-          return evolution.oldLayout.visitRefs(f, visitor) + OBJ_SIZE;
-        }
-      }
-      // This frame has now been cleared (either by the code above or before we were called); all
-      // that's left is the Frame object itself and the Replacement object.
-      // We've lost our pointer to the original FrameClass (it was in evolution.oldLayout), but
-      // we can recover it from the Frame class.
-      return Frames.CLASSES.get(f.frameClassIndex()).byteSize + OBJ_SIZE;
     }
   }
 }

@@ -850,7 +850,7 @@ public sealed interface Template {
           return vLayout == layout;
         }
         int n = v.baseType().size();
-        Template template = layout.template();
+        Template template = layout.template;
         for (int i = 0; i < n; i++) {
           Template element = (layout instanceof VArrayLayout) ? template : template.element(i);
           if (!element.toBuilder().couldCast(v.element(i), TestOption.DROP_TO_BE_SET)) {
@@ -955,7 +955,7 @@ public sealed interface Template {
           assert compositionalType instanceof Core.FixedArrayType;
           return layout.template.toBuilder();
         }
-        Template.Compound record = ((RecordLayout) frameLayout).template;
+        Template.Compound record = (Template.Compound) frameLayout.template;
         if (record.baseType == compositionalType) {
           return record.elementBuilder(elementIndex);
         } else {

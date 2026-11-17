@@ -57,7 +57,7 @@ function shift(Num x=) {
 /* RUN () RETURNS
 [MultiBit([One, One]), MultiBit([Zero, MultiBit([One, One])]), MultiBit([Zero, MultiBit([Zero, MultiBit([Zero, One])])])]
 ---
-allocated=6416/230, peak=632
+allocated=4816/189, peak=624
 */
 
 // An (intentionally) buggy version of the program above, to generate an error
@@ -113,7 +113,7 @@ function shift(Num x=) {
 ⟦run.r8t+65:2_2 _t0 = add(four, One)⟧
 ⟦StackBase⟧
 ---
-allocated=1080/38, peak=456
+allocated=872/33, peak=424
 */
 
 // A weird little program that does a bunch of recursion and some tracing,
@@ -182,7 +182,7 @@ procedure f(a, b, c, d) {
             ⟦run.r8t+121:19_8 f(True, a, b, c)⟧
 ⟦run.r8t+121:10_1 trace "Complete" a, b, c, d ∥ a=True, b=True, c=True, d=True⟧
 ---
-allocated=5008/155, peak=2200
+allocated=4696/155, peak=2016
 */
 
 // Test simple struct extract and printing
@@ -195,7 +195,7 @@ function foo(x) {
 /* RUN () RETURNS
 {aa: 3, bb: 4}
 ---
-allocated=200/8, peak=48
+allocated=168/7, peak=48
 */
 
 a = (1..4) ^** 2 | save
@@ -204,7 +204,7 @@ return [a, a | sum]
 /* RUN () RETURNS
 [[1, 1, 9, 16], 27]
 ---
-allocated=5344/197, peak=104
+allocated=4904/197, peak=104
 */
 
 x = 0
@@ -212,7 +212,7 @@ return [-1, 1, 2, 3] | filter(-> # > 0) | -> # * # + x | sum
 /* RUN () RETURNS
 14
 ---
-allocated=3840/144, peak=0
+allocated=3480/140, peak=0
 */
 
 x = newMatrix([2, 2])
@@ -223,7 +223,7 @@ return x
 /* RUN () RETURNS
 ReshapedArray([2, 2], [1, Absent, Absent, 2])
 ---
-allocated=240/9, peak=104
+allocated=224/9, peak=104
 */
 
 return -4..10 | filter(-> # % 3 != 0) | saveSequential
@@ -231,7 +231,7 @@ return -4..10 | filter(-> # % 3 != 0) | saveSequential
 /* RUN () RETURNS
 [-4, -2, -1, 1, 2, 4, 5, 7, 8, 10]
 ---
-allocated=4904/178, peak=88
+allocated=4272/169, peak=80
 $0 = *[]i0
 */
 
@@ -241,7 +241,7 @@ return m[2..3, 3..] | save
 /* RUN () RETURNS
 ReshapedArray([2, 2], [5, 6, 6, 7])
 ---
-allocated=4496/170, peak=152
+allocated=4200/170, peak=152
 */
 
 x = {a: newMatrix([2, 1], "yet")}
@@ -256,7 +256,7 @@ procedure swap(x=, y=) {
 /* RUN () RETURNS
 {x: {a: ReshapedArray([2, 1], ["yet", "if"])}, y: ["as", "yet"]}
 ---
-allocated=752/30, peak=240
+allocated=736/30, peak=240
 */
 
 return [1..3, 5] | sum([0, 0, 0])
@@ -264,7 +264,7 @@ return [1..3, 5] | sum([0, 0, 0])
 /* RUN () RETURNS
 [6, 7, 8]
 ---
-allocated=5160/193, peak=56
+allocated=4832/193, peak=48
 */
 
 return [myFn(3), myFn(True), myFn(MySingleton)]
@@ -278,7 +278,7 @@ method myFn(_) default = "maybe"
 /* RUN () RETURNS
 ["maybe", "no", "yes"]
 ---
-allocated=256/10, peak=56
+allocated=240/10, peak=48
 */
 
 a = matrix([2, 3], [2, 0, 10, 0, -2, 11])
@@ -290,7 +290,7 @@ return a + z | save
 /* RUN () RETURNS
 ReshapedArray([2, 3], [4, 0, 10, 0, -4, 11])
 ---
-allocated=11472/433, peak=136
+allocated=10704/433, peak=128
 */
 
 a = {x: 3, y: -1, z: 2}
@@ -299,7 +299,7 @@ return withKeys(a) | [k, v] -> (v >= 0 ? k : Absent) | saveSequential
 /* RUN () RETURNS
 ["x", "z"]
 ---
-allocated=2552/93, peak=56
+allocated=2376/93, peak=48
 $0 = *[]x0:String
 */
 
@@ -311,7 +311,7 @@ return {three, http}
 /* RUN () RETURNS
 {http: [104, 116, 116, 112], three: 3}
 ---
-allocated=8768/324, peak=104
+allocated=8152/324, peak=104
 */
 
 return "Hello, world!" == "Hello, world!"
@@ -333,7 +333,7 @@ return "Hello" & " world!"
 /* RUN () RETURNS
 "Hello world!"
 ---
-allocated=160/4, peak=88
+allocated=144/4, peak=72
 */
 
 return -2147483648 ++ 0
@@ -354,7 +354,7 @@ return {min: min(nums), max: max(nums), minAbs, maxWithKey}
 /* RUN () RETURNS
 {max: 314, maxWithKey: [[3], 314], min: -10, minAbs: 1}
 ---
-allocated=9872/361, peak=176
+allocated=9056/361, peak=168
 */
 
 // Start with a simple matrix and square each element in place
@@ -373,7 +373,7 @@ return {a, a2}
 /* RUN () RETURNS
 {a: ReshapedArray([2, 2], [1, 8, 9, 20]), a2: ReshapedArray([2, 2], [101, 8, 9, 120])}
 ---
-allocated=22488/845, peak=256
+allocated=21024/845, peak=256
 */
 
 // Make sure that TState.dropOnThrow() works as expected
@@ -387,7 +387,7 @@ return ["a", "b", "c"][2..4]
 ⟦run.r8t+380:1_1 _t0 = at(["a", "b", "c"], [_t0])⟧
 ⟦StackBase⟧
 ---
-allocated=520/20, peak=328
+allocated=512/20, peak=320
 */
 
 // Make sure that empty VArrays are handled properly.
@@ -410,7 +410,7 @@ return {x: x[2], y}
 /* RUN () RETURNS
 {x: [], y: [None]}
 ---
-allocated=520/18, peak=104
+allocated=456/18, peak=96
 $0 = *[]x0:$1
 $1 = *[]b0⸨0:0; 1:None⸩
 */
@@ -424,7 +424,7 @@ return 1..2 | i -> size(i == 1 ? [4, 5] : [6, 7, 8]) | save
 /* RUN () RETURNS
 [2, 3]
 ---
-allocated=2424/91, peak=48
+allocated=2280/91, peak=48
 $0 = *[]b0
 */
 
@@ -456,7 +456,7 @@ function test(i, shortResult) {
 /* RUN () RETURNS
 [4, 5]
 ---
-allocated=25936/906, peak=56
+allocated=25912/906, peak=48
 $0 = *[]b0
 */
 
@@ -466,7 +466,7 @@ return a^ + 1 | save
 /* RUN () RETURNS
 {x: 4, y: 0, z: 3}
 ---
-allocated=2808/103, peak=56
+allocated=2560/103, peak=48
 */
 
 a = {x: 3, y: -1, z: 2}
@@ -475,7 +475,7 @@ return keys(a) | -> # & "!" | save
 /* RUN () RETURNS
 {x: "x!", y: "y!", z: "z!"}
 ---
-allocated=3144/110, peak=272
+allocated=2728/107, peak=192
 */
 
 return [4, 5, 6] | (limit(2) | save)
@@ -488,7 +488,7 @@ return [4, 5, 6] | (limit(2) | save)
 ⟦run.r8t+480:1_3 _t0 = pipe([4, 5, 6], _t0)⟧
 ⟦StackBase⟧
 ---
-allocated=792/29, peak=528
+allocated=768/29, peak=504
 */
 
 // Like the preceding test, but parenthesized to change the order in which things run
@@ -501,5 +501,5 @@ return ([4, 5, 6] | limit(2)) | save
 ⟦run.r8t+494:1_3 _t0 = pipe(_t0, _t1)⟧
 ⟦StackBase⟧
 ---
-allocated=664/24, peak=496
+allocated=640/24, peak=472
 */

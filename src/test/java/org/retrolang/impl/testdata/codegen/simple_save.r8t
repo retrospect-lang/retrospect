@@ -22,9 +22,9 @@ test_x0(i1):
 - 9: I4 ← Math.addExact(I3, 1); ArithmeticException:→ 19
  10: I5 ← Math.addExact(I3, 3); ArithmeticException:→ 19
  11: test I3 < 1; T:→ 19
- 12: test Frame1i2x.i0(X2) < I3; T:→ 19
+ 12: test Frame1i1x.i0(X2) < I3; T:→ 19
  13: test I5 isUint8; F:→ 19
- 14: setUint8[](Frame1i2x.x0(X2), iSub(I3, 1), I5);
+ 14: setUint8[](Frame1i1x.x0(X2), iSub(I3, 1), I5);
  15: I3 ← I4; → 8
 -16: TState.setResultTemplates(X0, [x0:*[]@xxxx]);
  17: setObject[](TState.fnResults(X0, 1), 0, X2);
@@ -40,5 +40,5 @@ test_x0(i1):
  27: TState.setUnwoundFrom(X0, target:test_x0);
  28: return
 ---
-allocated=128/5, peak=56
+allocated=120/5, peak=48
 */

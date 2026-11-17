@@ -113,7 +113,13 @@ public final class TState extends MemoryHelper {
               boolean.class)
           .build();
 
+  static final Op IS_RELEASER_OP =
+      RcOp.forRcMethod(MemoryHelper.class, "isReleaser", RefVisitor.class).build();
+
   static final MethodHandle HAS_CODEGEN = Handle.forMethod(TState.class, "hasCodeGen");
+
+  static final Op DUPLICATE_OP =
+      RcOp.forRcMethod(Allocator.class, "duplicate", Object.class, Allocator.class).build();
 
   private static final ThreadLocal<TState> savedTState = new ThreadLocal<>();
 

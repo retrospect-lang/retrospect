@@ -209,10 +209,10 @@ public final class SimpleCodeGenTest {
               6: d4 ← 0.1;
               7: d5 ← d3;
             - 8: d6 ← dAdd(d4, d5);
-              9: TState.setResultTemplates(x0, [[i0⸨0:False; 1:True⸩, d8]]);
-             10: x7 ← TState.fnResultBytes(x0, 16);
+              9: TState.setResultTemplates(x0, [[i0⸨0:False; 1:True⸩, d4]]);
+             10: x7 ← TState.fnResultBytes(x0, 12);
              11: setInt[](x7, 0, i1);
-             12: setDouble[](x7, 8, d6);
+             12: setDouble[](x7, 4, d6);
              13: return 0
             -14: return 1
             -15: return 2
@@ -258,10 +258,10 @@ public final class SimpleCodeGenTest {
         .isEqualTo(
             """
              1: test i1 == 42; F:→ 7
-             2: TState.setResultTemplates(x0, [[i0, d8]]);
-             3: x4 ← TState.fnResultBytes(x0, 16);
+             2: TState.setResultTemplates(x0, [[i0, d4]]);
+             3: x4 ← TState.fnResultBytes(x0, 12);
              4: setInt[](x4, 0, 42);
-             5: setDouble[](x4, 8, 7);
+             5: setDouble[](x4, 4, 7);
              6: return 0
             -7: return -1
             """);
@@ -317,10 +317,10 @@ public final class SimpleCodeGenTest {
             - 9: test i1 == 0; F:→ 17
              10: i5 ← 1;
              11: d6 ← i2;
-            -12: TState.setResultTemplates(x0, [[i0⸨0:False; 1:True⸩, d8]]);
-             13: x7 ← TState.fnResultBytes(x0, 16);
+            -12: TState.setResultTemplates(x0, [[i0⸨0:False; 1:True⸩, d4]]);
+             13: x7 ← TState.fnResultBytes(x0, 12);
              14: setInt[](x7, 0, i5);
-             15: setDouble[](x7, 8, d6);
+             15: setDouble[](x7, 4, d6);
              16: return 0
             -17: return -2
             -18: return -1
@@ -388,11 +388,11 @@ public final class SimpleCodeGenTest {
              16: return -1
             """);
     Value unwind1 = getUnwind(mh, tstate, 1, -1);
-    assertThat(unwind1.layout().template().toString()).isEqualTo("⟦entry1 ∥ arg1=i0, arg2=i4⟧");
+    assertThat(unwind1.layout().template.toString()).isEqualTo("⟦entry1 ∥ arg1=i0, arg2=i4⟧");
     assertThat(unwind1.toString()).isEqualTo("⟦entry1 ∥ arg1=1, arg2=-1⟧");
     tstate.dropValue(unwind1);
     Value unwind2 = getUnwind(mh, tstate, -1, 1);
-    assertThat(unwind2.layout().template().toString()).isEqualTo("⟦entry2 ∥ arg1=i0, arg2=i0⟧");
+    assertThat(unwind2.layout().template.toString()).isEqualTo("⟦entry2 ∥ arg1=i0, arg2=i0⟧");
     assertThat(unwind2.toString()).isEqualTo("⟦entry2 ∥ arg1=-1, arg2=-1⟧");
     tstate.dropValue(unwind2);
     Value unwind3 = getUnwind(mh, tstate, 0, 0);

@@ -76,9 +76,9 @@ findRoot_x0(i1⸨0:lambda@1:9; 1:lambda@5:22⸩, d2, d3, 1.0E-6):
 -29: D4 ← 0;
  30: I1 ← 1; → 32
 -31: I1 ← 0;
--32: TState.setResultTemplates(X0, [i0⸨0:d8; 1:None⸩]);
- 33: X2 ← TState.fnResultBytes(X0, 16);
- 34: setDouble[](X2, 8, D4);
+-32: TState.setResultTemplates(X0, [i0⸨0:d4; 1:None⸩]);
+ 33: X2 ← TState.fnResultBytes(X0, 12);
+ 34: setDouble[](X2, 4, D4);
  35: setInt[](X2, 0, I1);
  36: return
 -37: X4 ← newStackEntry(⟦LoopCore.IterateUnbounded.afterAt ∥ state=loop@25_state⸨x0=D6, x1=D2⸩, lambda=loop@25⸨f=I1⸨0:lambda@1:9; 1:lambda@5:22⸩, eps=1.0E-6⸩⟧);
@@ -90,5 +90,5 @@ findRoot_x0(i1⸨0:lambda@1:9; 1:lambda@5:22⸩, d2, d3, 1.0E-6):
  43: TState.setUnwoundFrom(X0, target:findRoot_x0);
  44: return
 ---
-allocated=304/10, peak=104
+allocated=296/10, peak=104
 */

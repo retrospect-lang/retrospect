@@ -1,5 +1,5 @@
 /*
- * Copyright 2025 The Retrospect Authors
+ * Copyright 2026 The Retrospect Authors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -18,276 +18,553 @@ package org.retrolang.impl;
 
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
+import com.google.common.flogger.FluentLogger;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandleProxies;
 import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle.AccessMode;
+import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Supplier;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.regex.Pattern;
+import org.retrolang.code.Block;
+import org.retrolang.code.CodeBuilder;
 import org.retrolang.code.CodeValue;
+import org.retrolang.code.FutureBlock;
 import org.retrolang.code.Op;
-import org.retrolang.code.Op.OpEmit;
 import org.retrolang.code.Register;
-import org.retrolang.impl.Frame.Replacement;
-import org.retrolang.impl.RcOp.RcOpBuilder;
+import org.retrolang.code.ReturnBlock;
+import org.retrolang.code.SetBlock;
+import org.retrolang.code.TestBlock;
+import org.retrolang.code.ThrowBlock;
+import org.retrolang.code.ValueInfo;
+import org.retrolang.util.Bits;
 import org.retrolang.util.SizeOf;
 
-/// Each subclass of Frame has a corresponding instance of FrameClass that provides information and
-/// access methods.
-class FrameClass {
-  /// The class described by this FrameClass instance.
-  final Class<? extends Frame> javaClass;
+/// A FrameClass instance is created for each subclass of Frame listed in [Frames#CLASSES].
+///
+/// Not all FrameClasses will be used; depending on [SizeOf#PTR] and [SizeOf#OBJECT_ALIGNMENT], some
+/// subclasses will be skipped because they leave unused space after each instance. For example, for
+/// OpenJDK 27 (8-byte object headers, 4-byte pointers, 8-byte alignment) an instance of Frame2i1x
+/// would use just as much space (32 bytes) as an instance of Frame3i1x or Frame2i2x, but each of
+/// the latter alternatives provides an additional field. The static initializer in this class does
+/// the computation for each frame subclass, and identifies those that make the most efficient use
+/// of memory.
+///
+/// (Note that preferring a Frame2i2x over a Frame2i1x when storing 2 ints and 1 pointer doesn't
+/// save any memory (since the extra field is unused), but reducing the total number of frame
+/// classes used simplifies some of the code we generate and may make Java's memory management more
+/// efficient.)
+///
+/// [#index] is this index of [#javaClass] in [Frames#CLASSES]; it should also be the value returned
+/// by [Frame#frameClassIndex] on any instance.
+///
+/// [#alloc] is an Op (of type `Frame <- (Allocator)``) that constructs a new instance of this
+/// subclass, or null if this FrameClass is not used.
+///
+/// [#duplicate] is an Op (of type `Frame <- (Frame, Allocator)``) that copies an instance of this
+/// subclass into a newly-constructed instance (pointer values are copied using
+/// [Allocator#duplicate]), or null if this FrameClass is not used.
+///
+/// [#testInstanceOf] is an Op (of type `int <- (Object)``) that returns 1 if the argument is a
+/// instance of this subclass. Even if this FrameClass is not used, subclasses of it may be used, so
+/// this field is never null.
+///
+/// [#byteSize] is the amount of memory consumed by each instance of this subclass, including object
+/// overhead and padding.
+///
+/// [#intField] contains the accessors for the `i0` field, or null if this subclass does not have an
+/// `i0` field.
+///
+/// [#longFields] contains the accessors for the `j0`, `j1`, etc. fields.
+///
+/// [#ptrFields] contains the accessors for the `x0`, `x1`, etc. fields.
+///
+/// If this subclass inherits from another Frame subclass, [#parent] is the corresponding
+/// FrameClass; otherwise it is null.
+public record FrameClass(
+    Class<? extends Frame> javaClass,
+    String name,
+    int index,
+    Op alloc,
+    Op duplicate,
+    Op testInstanceOf,
+    int byteSize,
+    NumericField intField,
+    ImmutableList<NumericField> longFields,
+    ImmutableList<PointerField> ptrFields,
+    FrameClass parent) {
 
-  /// A short, readable name for the class; used only for output.
-  final String name;
+  private static final FluentLogger logger = FluentLogger.forEnclosingClass();
 
-  /// A distinct, sequential index is assigned to each Frame subclass; this gives us a fast way to
-  /// get from a Frame to its FrameClass, and might also be useful if we want to e.g. index into an
-  /// array.
-  final int index;
+  interface FrameField {
+    Op get();
+  }
 
-  /// A Supplier that allocates a new instance of the class.
-  final Supplier<?> alloc;
-
-  /// The number of generic pointer (Object) fields in this subclass. Currently constrained to be
-  /// even and at least two.
-  final int nPtrs;
-
-  /// The number of generic int fields in this subclass. These fields may be used to store any
-  /// non-pointer data (bytes, ints, or doubles). Currently constrained to be odd.
-  final int nInts;
-
-  /// The offset (in bytes) from the start of the object to the first pointer field. All pointer
-  /// fields must be contiguous and each occupies SizeOf.PTR bytes.
-  final int ptrBase;
-
-  /// The offset (in bytes) from the start of the object to the first int field. All int fields must
-  /// be contiguous and each occupies SizeOf.INT bytes.
-  final int intBase;
-
-  /// The total size in bytes of an instance of this class.
-  final int byteSize;
-
-  /// The expected name of an int field.
-  private static final Pattern INT_FIELD_NAME = Pattern.compile("i\\d+");
-
-  /// The expected name of an Object field.
-  private static final Pattern PTR_FIELD_NAME = Pattern.compile("x\\d+");
-
-  /// Ignore weird fields added by coverage analysis.
-  private static final Pattern IGNORED_FIELD_NAME = Pattern.compile("__.*__");
-
-  /// An Op to return the value of each int field from an instance of this subclass; length is
-  /// `nInts`.
-  ///
-  /// Applying `getIntField.get(i)` to `f` is equivalent to calling `getI(f, i)`.
-  final ImmutableList<Op> getIntField;
-
-  /// An Op to set the value of each int field in an instance of this subclass; length is `nInts`.
-  ///
-  /// Applying `setIntField.get(i)` to `f` and `v` is equivalent to calling `setI(f, i, v)`.
-  final ImmutableList<Op> setIntField;
-
-  /// An Op to return the value of each Object field from an instance of this subclass; length is
-  /// `nPtrs`.
-  ///
-  /// Applying `getPtrField.get(i)` to `f` is equivalent to calling `getX(f, i)`.
-  final ImmutableList<Op> getPtrField;
-
-  /// An Op to return the value of each Object field from an instance of this subclass as a Value;
-  /// length is `nPtrs`.
-  ///
-  /// Applying `getValueField.get(i)` to `f` is equivalent to calling `getValue(f, i)`.
-  final ImmutableList<Op> getValueField;
-
-  /// An Op to set the value of each Object field in an instance of this subclass; length is
-  /// `nPtrs`.
-  ///
-  /// Applying `setPtrField.get(i)` to `f` and `v` is equivalent to calling `setX(f, i, v)`.
-  final ImmutableList<Op> setPtrField;
-
-  /// An Op to return the value of each Object field in an instance of this subclass and set it to
-  /// null; length is `nPtrs`.
-  ///
-  /// Applying `takePtrField.get(i)` to `f` is equivalent to calling `takeX(f, i)`.
-  final ImmutableList<Op> takePtrField;
-
-  /// An Op to return each byte in an instance of this subclass; length is `4 * nInts`.
-  ///
-  /// Applying `getByteField.get(i)` to `f` is equivalent to calling `getB(f, i)`.
-  final ImmutableList<Op> getByteField;
-
-  /// An Op to set each byte in an instance of this subclass; length is `4 * nInts`.
-  ///
-  /// Applying `setByteField.get(i)` to `f` and `v` is equivalent to calling `setB(f, i, v)`.
-  final ImmutableList<Op> setByteField;
-
-  /// An Op to return each double in an instance of this subclass; length is `nInts / 2`.
-  ///
-  /// Applying `getDoubleField.get(i)` to `f` is equivalent to calling `getD(f, i)`.
-  final ImmutableList<Op> getDoubleField;
-
-  /// An Op to set each double in an instance of this subclass; length is `nInts / 2`.
-  ///
-  /// Applying `setDoubleField.get(i)` to `f` and `v` is equivalent to calling `getD(f, i, v)`.
-  final ImmutableList<Op> setDoubleField;
-
-  FrameClass(Class<? extends Frame> javaClass) {
-    Preconditions.checkArgument(javaClass.getSuperclass() == Frame.class);
-    this.javaClass = javaClass;
-    this.name = Handle.simpleName(javaClass);
-    MethodHandle allocMh = Handle.forConstructor(javaClass);
-    this.alloc = MethodHandleProxies.asInterfaceInstance(Supplier.class, allocMh);
-    this.index = ((Frame) alloc.get()).frameClassIndex();
-    // Sanity-check all of the Frame subclass's fields, and make sure that all our assumptions hold.
-    int nInts = 0;
-    int nPtrs = 0;
-    int intBase;
-    int ptrBase;
-    try {
-      // The first (in layout order) int field should be named "i0",
-      // and the first pointer field should be named "x0"
-      intBase = offset(javaClass.getDeclaredField("i0"));
-      ptrBase = offset(javaClass.getDeclaredField("x0"));
-    } catch (NoSuchFieldException e) {
-      throw new AssertionError(e);
+  /// A (getter, setter) pair for an int or long field.
+  record NumericField(Op get, Op set) implements FrameField {
+    static NumericField forField(Field f) {
+      Op get = Op.getField(f.getDeclaringClass(), f.getName(), f.getType());
+      return new NumericField(get, get.setter().build());
     }
-    // intFields.get(i) will have offset intBase + 4 * i
-    // ptrFields.get(i) will have offset ptrBase + 4 * i
-    List<Field> intFields = new ArrayList<>();
-    List<Field> ptrFields = new ArrayList<>();
-    // All of the fields should be named "i42" or "x42" (for some value of 42), and they should be
-    // laid out in sequence.  This is made a little complicated because the results of
-    // getDeclaredFields() aren't in any helpful order.
-    // (The JVM doesn't promise any particular layout order, but it mostly does the obvious thing.
-    // Ensuring that fields are laid out in the expected order helps make debugging less confusing.)
-    for (Field field : javaClass.getDeclaredFields()) {
-      String name = field.getName();
-      if (IGNORED_FIELD_NAME.matcher(name).matches()) {
-        continue;
-      }
-      int offset = offset(field);
-      if (field.getType() == int.class) {
-        Preconditions.checkArgument(INT_FIELD_NAME.matcher(name).matches());
-        int index = Integer.parseInt(name.substring(1));
-        Preconditions.checkArgument(offset == intBase + index * SizeOf.INT);
-        ++nInts;
-        add(intFields, index, field);
-      } else {
-        Preconditions.checkArgument(field.getType() == Object.class);
-        Preconditions.checkArgument(PTR_FIELD_NAME.matcher(name).matches());
-        int index = Integer.parseInt(name.substring(1));
-        Preconditions.checkArgument(offset == ptrBase + index * SizeOf.PTR);
-        ++nPtrs;
-        add(ptrFields, index, field);
-      }
-    }
-    // There should be an odd number of int fields and an even (but non-zero) number of pointer
-    // fields.
-    // TODO: Putting an odd number of int fields in every Frame made sense with 12-byte object
-    // headers, but with 8-byte headers we're wasting 4 bytes in every object.
-    Preconditions.checkArgument((nInts & 1) == 1 && nPtrs != 0 && (nPtrs & 1) == 0);
-    // The int fields should all be contiguous, as should the pointer fields.
-    Preconditions.checkArgument(intFields.size() == nInts);
-    Preconditions.checkArgument(ptrFields.size() == nPtrs);
-    this.nPtrs = nPtrs;
-    this.nInts = nInts;
-    this.ptrBase = ptrBase;
-    this.intBase = intBase;
-    // Compute the object size two different ways and confirm that we get the same answer.
-    int byteSize =
-        Math.toIntExact(
-            SizeOf.object(Frame.BASE_SIZE + nPtrs * (long) SizeOf.PTR + nInts * (long) SizeOf.INT));
-    Preconditions.checkArgument(
-        byteSize
-            == SizeOf.roundedAllocSize(
-                Math.max(intBase + nInts * SizeOf.INT, ptrBase + nPtrs * SizeOf.PTR)));
-    this.byteSize = byteSize;
+  }
 
-    ImmutableList.Builder<Op> getIntField = ImmutableList.builder();
-    ImmutableList.Builder<Op> setIntField = ImmutableList.builder();
-    for (Field f : intFields) {
-      Op get = Op.getField(javaClass, f.getName(), int.class);
-      getIntField.add(get);
-      setIntField.add(get.setter().build());
-    }
-    this.getIntField = getIntField.build();
-    this.setIntField = setIntField.build();
-
-    ImmutableList.Builder<Op> getPtrField = ImmutableList.builder();
-    ImmutableList.Builder<Op> getValueField = ImmutableList.builder();
-    ImmutableList.Builder<Op> setPtrField = ImmutableList.builder();
-    ImmutableList.Builder<Op> takePtrField = ImmutableList.builder();
-    for (int i = 0; i < nPtrs; i++) {
-      Field f = ptrFields.get(i);
+  /// Ops for getting and setting a pointer field. In addition to the basic getter and setter, there
+  /// is a getter that handles frame replacement (`getValue`), a getter that also sets the field to
+  /// null (`take`), a setter that returns the object after changing it (`setAndReturn`), and a
+  /// CompareAndSet instance (only used when the field's value has undergone frame replacement).
+  record PointerField(Op get, Op getValue, Op set, Op setAndReturn, Op take, CompareAndSet cas)
+      implements FrameField {
+    static PointerField forField(Field f) {
+      Class<?> javaClass = f.getDeclaringClass();
       Op get = Op.getField(javaClass, f.getName(), Object.class);
-      getPtrField.add(get);
-      Op set = new RcOpBuilder(get.setter().build()).argIsRcIn(1).build();
-      setPtrField.add(set);
-      Op take = new RcOpBuilder(get.taker().build()).resultIsRcOut().build();
-      takePtrField.add(take);
-
+      Op set = new RcOp.RcOpBuilder(get.setter().build()).argIsRcIn(1).build();
+      Op setAndReturn = set.returningArg(0);
+      Op take = new RcOp.RcOpBuilder(get.taker().build()).resultIsRcOut().build();
+      // For `getValue`, we need a CompareAndSet for this field.
+      VarHandle varHandle = Handle.forVar(f);
+      CompareAndSet cas =
+          MethodHandleProxies.asInterfaceInstance(
+              CompareAndSet.class, varHandle.toMethodHandle(VarHandle.AccessMode.COMPARE_AND_SET));
       // A MethodHandle Object <- (Object, Frame) that checks whether its first arg is a
       // replaced frame, and if so returns the replacement and updates this pointer field in the
       // second arg
-      MethodHandle mh = MethodHandles.insertArguments(CHECK_FOR_REPLACEMENT, 0, this, i);
+      MethodHandle mh = MethodHandles.insertArguments(CHECK_FOR_REPLACEMENT, 2, cas);
       // The same MethodHandle, but with type Object <- (Object, javaClass)
       mh = mh.asType(mh.type().changeParameterType(1, javaClass));
       // A MethodHandle Object <- (javaClass) that retrieves the pointer field of its arg, checks
       // if it is a replaced frame, and if so returns the replacement and updates the field
       MethodHandle getValueMH =
-          MethodHandles.foldArguments(mh, Handle.forVar(f).toMethodHandle(AccessMode.GET));
-      getValueField.add(Op.forMethodHandle(get.name + ".getValue", getValueMH).build());
+          MethodHandles.foldArguments(mh, varHandle.toMethodHandle(VarHandle.AccessMode.GET));
+      Op getValue = Op.forMethodHandle(get.name + ".getValue", getValueMH).build();
+      return new PointerField(get, getValue, set, setAndReturn, take, cas);
     }
-    this.getPtrField = getPtrField.build();
-    this.getValueField = getValueField.build();
-    this.setPtrField = setPtrField.build();
-    this.takePtrField = takePtrField.build();
-
-    ImmutableList.Builder<Op> getByteField = ImmutableList.builder();
-    ImmutableList.Builder<Op> setByteField = ImmutableList.builder();
-    for (int i = 0; i < 4 * nInts; i++) {
-      String fName = name + ".b" + i;
-      int offset = i + intBase;
-      OpEmit emitGet =
-          (emitter, argEmitter, args) -> Unsafe.emitGetByte(emitter, args.get(0), offset);
-      getByteField.add(Op.simple(fName, emitGet, int.class, javaClass).build());
-      OpEmit emitSet =
-          (emitter, argEmitter, args) ->
-              Unsafe.emitPutByte(emitter, args.get(0), offset, args.get(1));
-      setByteField.add(
-          Op.simple(fName + ".set", emitSet, void.class, javaClass, int.class).build());
-    }
-    this.getByteField = getByteField.build();
-    this.setByteField = setByteField.build();
-
-    ImmutableList.Builder<Op> getDoubleField = ImmutableList.builder();
-    ImmutableList.Builder<Op> setDoubleField = ImmutableList.builder();
-    for (int i = 0; i < nInts / 2; i++) {
-      String fName = name + ".d" + i;
-      int offset = SizeOf.DOUBLE * i + 4 + intBase;
-      OpEmit emitGet =
-          (emitter, argEmitter, args) -> Unsafe.emitGetDouble(emitter, args.get(0), offset);
-      getDoubleField.add(Op.simple(fName, emitGet, double.class, javaClass).build());
-      OpEmit emitSet =
-          (emitter, argEmitter, args) ->
-              Unsafe.emitPutDouble(emitter, args.get(0), offset, args.get(1));
-      setDoubleField.add(
-          Op.simple(fName + ".set", emitSet, void.class, javaClass, double.class).build());
-    }
-    this.getDoubleField = getDoubleField.build();
-    this.setDoubleField = setDoubleField.build();
   }
 
-  private static int offset(Field field) {
-    try {
-      return Math.toIntExact(Unsafe.fieldOffset(field));
-    } catch (RuntimeException e) {
-      throw new AssertionError("Can't get offset of " + field, e);
+  /// The expected name of each field in a FrameClass subtype.
+  private static final Pattern FIELD_NAME = Pattern.compile("[ijx]\\d+");
+
+  /// Ignore weird fields added by coverage analysis.
+  private static final Pattern IGNORED_FIELD_NAME = Pattern.compile("__.*__");
+
+  /// A FrameClass instance corresponding to each element of [Frames#CLASSES].
+  static final ImmutableList<FrameClass> CLASSES;
+
+  /// Contains the indices of all FrameClass subtypes that are either allocated directly or are a
+  /// superclass of a class that is allocated directly.
+  private static final Bits used;
+
+  /// A MethodHandle that implements [#alloc(Allocator, int)]. Not used for code generation.
+  private static final MethodHandle mhAlloc;
+
+  /// A MethodHandle that implements [#duplicate(Frame, TState)]. Not used for code generation.
+  private static final MethodHandle mhDuplicate;
+
+  /// A MethodHandle that implements [#getInt(Frame)]. Not used for code generation.
+  private static final MethodHandle mhGetInt;
+
+  /// A MethodHandle that implements [#setInt(Frame, int)]. Not used for code generation.
+  private static final MethodHandle mhSetInt;
+
+  /// A MethodHandle that implements [#getLong(Frame, int)]. Not used for code generation.
+  private static final MethodHandle mhGetLong;
+
+  /// A MethodHandle that implements [#setLong(Frame, int, long)]. Not used for code generation.
+  private static final MethodHandle mhSetLong;
+
+  /// A MethodHandle that implements [#getPtr(Frame, int)]. Not used for code generation.
+  private static final MethodHandle mhGetPtr;
+
+  /// A MethodHandle that implements [#setPtr(Frame, int, Object)]. Not used for code generation.
+  private static final MethodHandle mhSetPtr;
+
+  /// A MethodHandle that implements [#visitRefs]. Not used for code generation.
+  private static final MethodHandle mhVisitRefs;
+
+  /// An Op of type `IllegalArgumentException <- ()` that constructs a new IllegalArgumentException.
+  private static final Op NEW_ILLEGAL_ARG_EXCEPTION =
+      Op.forMethodHandle(
+              "new IllegalArgumentException", Handle.forConstructor(IllegalArgumentException.class))
+          .build();
+
+  /// An Op of type `Class <- (Object)` that calls [Object#getClass].
+  private static final Op GET_CLASS = Op.forMethod(Object.class, "getClass").build();
+
+  /// An Op of type `void <- (RefVisitor, Object)` that calls [RefVisitor#visit].
+  private static final Op VISIT_OBJ = Op.forMethod(RefVisitor.class, "visit", Object.class).build();
+
+  /// An Op of type `void <- (Allocator, RefCounted, long)` that calls [Allocator#recordAlloc].
+  private static final Op RECORD_ALLOC =
+      Op.forMethod(Allocator.class, "recordAlloc", RefCounted.class, long.class)
+          .hasSideEffect()
+          .build();
+
+  /// A MethodHandle of type `Object <- (Object, Frame, CompareAndSet)` that calls
+  /// [#checkForReplacement].
+  private static final MethodHandle CHECK_FOR_REPLACEMENT =
+      Handle.forMethod(
+          FrameClass.class, "checkForReplacement", Object.class, Frame.class, CompareAndSet.class);
+
+  static {
+    FrameClass[] classes = new FrameClass[Frames.CLASSES.size()];
+    int maxLong = -1;
+    int maxPtr = -1;
+    Bits.Builder usedBuilder = new Bits.Builder();
+    boolean keepAllOneInt;
+    {
+      // Frame subclasses with `i0` as their only numeric field are particularly useful for
+      // varrays, but if e.g. OBJECT_ALIGNMENT and SizeOf.PTR are both 8 and
+      // OBJECT_HEADER + Frame.BASE_SIZE + SizeOf.INT is not divisible by 8, the "don't use
+      // subclasses that leave unused space" heuristic would end up excluding all of them.
+      // If that happens we're better off including all of them.
+      assert SizeOf.OBJECT_ALIGNMENT % SizeOf.PTR == 0;
+      long i = (SizeOf.OBJECT_HEADER + Frame.BASE_SIZE + SizeOf.INT) % SizeOf.OBJECT_ALIGNMENT;
+      keepAllOneInt = (i % SizeOf.PTR) != 0;
+    }
+    for (int i = 0; i < classes.length; i++) {
+      Class<? extends Frame> javaClass = Frames.CLASSES.get(i);
+
+      // Sanity check the frameClassIndex() definition
+      Frame instance;
+      try {
+        instance = javaClass.getConstructor().newInstance();
+      } catch (ReflectiveOperationException e) {
+        throw new AssertionError(e);
+      }
+      int fci = instance.frameClassIndex();
+      Preconditions.checkState(
+          fci == i, "%s.frameClassIndex() expected %s, returned %s", javaClass, i, fci);
+
+      // Collect the declared fields, add them to any inherited from the superclass, and make sure
+      // that all our assumptions hold.
+      NumericField intField = null;
+      List<NumericField> longFields = new ArrayList<>();
+      List<PointerField> ptrFields = new ArrayList<>();
+      FrameClass parent = null;
+      if (javaClass.getSuperclass() != Frame.class) {
+        int parentIndex = Frames.CLASSES.indexOf(javaClass.getSuperclass());
+        parent = classes[parentIndex];
+        intField = parent.intField;
+        longFields.addAll(parent.longFields);
+        ptrFields.addAll(parent.ptrFields);
+      }
+      // All of the fields should be named "i0" or "j42" or "x42" (for some value of 42).
+      // This is made a little complicated because the results of
+      // getDeclaredFields() are not necessarily in any helpful order.
+      for (Field field : javaClass.getDeclaredFields()) {
+        String name = field.getName();
+        if (IGNORED_FIELD_NAME.matcher(name).matches()) {
+          continue;
+        }
+        Preconditions.checkArgument(FIELD_NAME.matcher(name).matches());
+        int index = Integer.parseInt(name.substring(1));
+        switch (name.charAt(0)) {
+          case 'i' -> {
+            Preconditions.checkArgument(
+                field.getType() == int.class && index == 0 && intField == null);
+            intField = NumericField.forField(field);
+          }
+          case 'j' -> {
+            Preconditions.checkArgument(field.getType() == long.class);
+            add(longFields, index, NumericField.forField(field));
+            maxLong = Math.max(maxLong, index);
+          }
+          case 'x' -> {
+            Preconditions.checkArgument(field.getType() == Object.class);
+            add(ptrFields, index, PointerField.forField(field));
+            maxPtr = Math.max(maxPtr, index);
+          }
+        }
+      }
+      // Make sure that the "j" and "x" fields are numbered contiguously.
+      Preconditions.checkArgument(!longFields.contains(null));
+      Preconditions.checkArgument(!ptrFields.contains(null));
+
+      String name = Handle.simpleName(javaClass);
+
+      long totalFieldsSize =
+          Frame.BASE_SIZE
+              + ptrFields.size() * (long) SizeOf.PTR
+              + longFields.size() * (long) SizeOf.LONG
+              + (intField == null ? 0 : SizeOf.INT);
+      int byteSize = Math.toIntExact(SizeOf.object(totalFieldsSize));
+
+      Op alloc;
+      Op duplicate;
+      // If adding one byte of additional fields would increase the size of the object, there's no
+      // wasted padding and we'll use this class.
+      if (byteSize < SizeOf.object(totalFieldsSize + 1)
+          || (keepAllOneInt && intField != null && longFields.isEmpty())) {
+        // Set `used` for this FrameClass and all its parents.
+        usedBuilder.set(i);
+        for (FrameClass p = parent; p != null && usedBuilder.set(p.index); p = p.parent) {}
+
+        {
+          // Build a MethodHandle with type Frame <- (Allocator)
+          CodeBuilder cb = new CodeBuilder();
+          Register allocator = cb.newArg(Allocator.class);
+          Register result = cb.newRegister(Frame.class);
+          MethodHandle constructor = Handle.forConstructor(javaClass);
+          String opName = "new" + name;
+          Op constructorOp = Op.forMethodHandle(opName, constructor).hasSideEffect().build();
+          new SetBlock(result, constructorOp.result()).addTo(cb);
+          RECORD_ALLOC.block(allocator, result, CodeValue.of(byteSize)).addTo(cb);
+          new ReturnBlock(result).addTo(cb);
+          MethodHandle mh = cb.load(opName, "FrameClass", Frame.class, Handle.lookup);
+          alloc = RcOp.forMethodHandle(opName, mh).resultIsRcOut().hasSideEffect().build();
+        }
+        {
+          // Build a MethodHandle with type Frame <- (Frame, Allocator)
+          CodeBuilder cb = new CodeBuilder();
+          Register src = cb.newArg(Frame.class);
+          Register allocator = cb.newArg(Allocator.class);
+          Register result = cb.newRegister(Frame.class);
+          new SetBlock(result, alloc.result(allocator)).addTo(cb);
+          longFields.forEach(field -> field.set.block(result, field.get.result(src)).addTo(cb));
+          if (intField != null) {
+            intField.set.block(result, intField.get.result(src)).addTo(cb);
+          }
+          ptrFields.forEach(field ->
+              field
+                  .set
+                  .block(result, TState.DUPLICATE_OP.result(field.get.result(src), allocator))
+                  .addTo(cb));
+          new ReturnBlock(result).addTo(cb);
+          String opName = "dup" + name;
+          MethodHandle mh = cb.load(opName, "FrameClass", Frame.class, Handle.lookup);
+          duplicate = RcOp.forMethodHandle(opName, mh).resultIsRcOut().hasSideEffect().build();
+        }
+      } else {
+        // We won't use this class, but we still create the corresponding FrameClass since it
+        // might have subclasses that we decide to use.
+        alloc = null;
+        duplicate = null;
+      }
+      classes[i] =
+          new FrameClass(
+              javaClass,
+              name,
+              i,
+              alloc,
+              duplicate,
+              Op.instanceOf(javaClass),
+              byteSize,
+              intField,
+              ImmutableList.copyOf(longFields),
+              ImmutableList.copyOf(ptrFields),
+              parent);
+    }
+    CLASSES = ImmutableList.copyOf(classes);
+    List<String> willNotAllocate =
+        CLASSES.stream().filter(c -> c.alloc == null).map(FrameClass::name).toList();
+    if (willNotAllocate.isEmpty()) {
+      logger.atInfo().log("Using all Frame subclasses");
+    } else {
+      logger.atInfo().log(
+          "Will not use %s Frame subclasses: %s", willNotAllocate.size(), willNotAllocate);
+    }
+    used = usedBuilder.build();
+    // Now that we know all the classes that we will use, build the generic MethodHandles that
+    // explicitly dispatch on frame class (or in the case of alloc, on the frameClassIndex
+    // argument).
+    // These are used only when running non-generated code (generated code can use a class-specific
+    // Op).
+    {
+      /// Build [#mhAlloc].
+      CodeBuilder cb = new CodeBuilder();
+      Register allocator = cb.newArg(Allocator.class);
+      Register frameClassIndex = cb.newArg(int.class);
+      for (FrameClass frameClass : CLASSES) {
+        if (frameClass.alloc != null) {
+          FutureBlock next = new FutureBlock();
+          new TestBlock.IsEq(
+                  CodeBuilder.OpCodeType.INT, frameClassIndex, CodeValue.of(frameClass.index))
+              .setBranch(false, next)
+              .addTo(cb);
+          new ReturnBlock(frameClass.alloc.result(allocator)).addTo(cb);
+          cb.setNext(next);
+        }
+      }
+      new ThrowBlock(NEW_ILLEGAL_ARG_EXCEPTION.result()).addTo(cb);
+      mhAlloc = cb.load("alloc", "FrameClass", Frame.class, Handle.lookup);
+    }
+    {
+      /// Build [#mhDuplicate].
+      CodeBuilder cb = new CodeBuilder();
+      Register frame = cb.newArg(Frame.class);
+      Register tstate = cb.newArg(TState.class);
+      Register result = cb.newRegister(Frame.class);
+      forEachClass(
+          cb,
+          frame,
+          frameClass -> new SetBlock(result, frameClass.duplicate.result(frame, tstate)).addTo(cb),
+          null);
+      new ReturnBlock(result).addTo(cb);
+      mhDuplicate = cb.load("duplicate", "FrameClass", Frame.class, Handle.lookup);
+    }
+    {
+      /// Build [#mhGetInt].
+      CodeBuilder cb = new CodeBuilder();
+      Register frame = cb.newArg(Frame.class);
+      forEachClassWithField(
+          cb,
+          frame,
+          frameClass -> frameClass.intField,
+          intField -> new ReturnBlock(intField.get.result(frame)).addTo(cb));
+      mhGetInt = cb.load("getI0", "FrameClass", int.class, Handle.lookup);
+    }
+    {
+      /// Build [#mhSetInt].
+      CodeBuilder cb = new CodeBuilder();
+      Register frame = cb.newArg(Frame.class);
+      Register value = cb.newArg(int.class);
+      FutureBlock done = new FutureBlock();
+      forEachClassWithField(
+          cb,
+          frame,
+          frameClass -> frameClass.intField,
+          intField -> {
+            intField.set.block(frame, value).addTo(cb);
+            cb.branchTo(done);
+          });
+      cb.setNext(done);
+      new ReturnBlock(null).addTo(cb);
+      mhSetInt = cb.load("setI0", "FrameClass", void.class, Handle.lookup);
+    }
+    {
+      /// Build [#mhGetLong].
+      CodeBuilder cb = new CodeBuilder();
+      Register frame = cb.newArg(Frame.class);
+      Register index = cb.newArg(int.class);
+      for (int i = 0; i <= maxLong; i++) {
+        FutureBlock next = new FutureBlock();
+        new TestBlock.IsEq(CodeBuilder.OpCodeType.INT, index, CodeValue.of(i))
+            .setBranch(false, next)
+            .addTo(cb);
+        int finalI = i;
+        forEachClassWithField(
+            cb,
+            frame,
+            frameClass -> getIfPresent(frameClass.longFields, finalI),
+            longField -> new ReturnBlock(longField.get.result(frame)).addTo(cb));
+        cb.setNext(next);
+      }
+      new ThrowBlock(NEW_ILLEGAL_ARG_EXCEPTION.result()).addTo(cb);
+      mhGetLong = cb.load("getJ", "FrameClass", long.class, Handle.lookup);
+    }
+    {
+      /// Build [#mhSetLong].
+      CodeBuilder cb = new CodeBuilder();
+      Register frame = cb.newArg(Frame.class);
+      Register index = cb.newArg(int.class);
+      Register value = cb.newArg(long.class);
+      FutureBlock done = new FutureBlock();
+      for (int i = 0; i <= maxLong; i++) {
+        FutureBlock next = new FutureBlock();
+        new TestBlock.IsEq(CodeBuilder.OpCodeType.INT, index, CodeValue.of(i))
+            .setBranch(false, next)
+            .addTo(cb);
+        int finalI = i;
+        forEachClassWithField(
+            cb,
+            frame,
+            frameClass -> getIfPresent(frameClass.longFields, finalI),
+            longField -> {
+              longField.set.block(frame, value).addTo(cb);
+              cb.branchTo(done);
+            });
+        cb.setNext(next);
+      }
+      new ThrowBlock(NEW_ILLEGAL_ARG_EXCEPTION.result()).addTo(cb);
+      cb.setNext(done);
+      new ReturnBlock(null).addTo(cb);
+      mhSetLong = cb.load("setJ", "FrameClass", void.class, Handle.lookup);
+    }
+    {
+      /// Build [#mhGetPtr].
+      CodeBuilder cb = new CodeBuilder();
+      Register frame = cb.newArg(Frame.class);
+      Register index = cb.newArg(int.class);
+      for (int i = 0; i <= maxPtr; i++) {
+        FutureBlock next = new FutureBlock();
+        new TestBlock.IsEq(CodeBuilder.OpCodeType.INT, index, CodeValue.of(i))
+            .setBranch(false, next)
+            .addTo(cb);
+        int finalI = i;
+        forEachClassWithField(
+            cb,
+            frame,
+            frameClass -> getIfPresent(frameClass.ptrFields, finalI),
+            ptrField -> new ReturnBlock(ptrField.get.result(frame)).addTo(cb));
+        cb.setNext(next);
+      }
+      new ThrowBlock(NEW_ILLEGAL_ARG_EXCEPTION.result()).addTo(cb);
+      mhGetPtr = cb.load("getX", "FrameClass", Object.class, Handle.lookup);
+    }
+    {
+      /// Build [#mhSetPtr].
+      CodeBuilder cb = new CodeBuilder();
+      Register frame = cb.newArg(Frame.class);
+      Register index = cb.newArg(int.class);
+      Register value = cb.newArg(Object.class);
+      FutureBlock done = new FutureBlock();
+      for (int i = 0; i <= maxPtr; i++) {
+        FutureBlock next = new FutureBlock();
+        new TestBlock.IsEq(CodeBuilder.OpCodeType.INT, index, CodeValue.of(i))
+            .setBranch(false, next)
+            .addTo(cb);
+        int finalI = i;
+        forEachClassWithField(
+            cb,
+            frame,
+            frameClass -> getIfPresent(frameClass.ptrFields, finalI),
+            ptrField -> {
+              ptrField.set.block(frame, value).addTo(cb);
+              cb.branchTo(done);
+            });
+        cb.setNext(next);
+      }
+      new ThrowBlock(NEW_ILLEGAL_ARG_EXCEPTION.result()).addTo(cb);
+      cb.setNext(done);
+      new ReturnBlock(null).addTo(cb);
+      mhSetPtr = cb.load("setX", "FrameClass", void.class, Handle.lookup);
+    }
+    {
+      /// Build [#mhVisitRefs].
+      CodeBuilder cb = new CodeBuilder();
+      Register frame = cb.newArg(Frame.class);
+      Register visitor = cb.newArg(RefVisitor.class);
+      Register isReleaser = cb.newRegister(int.class);
+      Register result = cb.newRegister(int.class);
+      Register ptr = cb.newRegister(Object.class);
+      new SetBlock(isReleaser, TState.IS_RELEASER_OP.result(visitor)).addTo(cb);
+      forEachClass(
+          cb,
+          frame,
+          frameClass -> new SetBlock(result, CodeValue.of(frameClass.byteSize)).addTo(cb),
+          frameClass -> {
+            forEachPtrField(
+                frameClass,
+                field -> {
+                  FutureBlock next = new FutureBlock();
+                  new SetBlock(ptr, field.get.result(frame)).addTo(cb);
+                  new TestBlock.IsEq(CodeBuilder.OpCodeType.OBJ, ptr, CodeValue.NULL)
+                      .setBranch(true, next)
+                      .addTo(cb);
+                  FutureBlock notReleaser = new FutureBlock();
+                  new TestBlock.IsNonZero(isReleaser).setBranch(false, notReleaser).addTo(cb);
+                  field.set.block(frame, CodeValue.NULL).addTo(cb);
+                  cb.mergeNext(notReleaser);
+                  VISIT_OBJ.block(visitor, ptr).addTo(cb);
+                  cb.mergeNext(next);
+                });
+          });
+      new ReturnBlock(result).addTo(cb);
+      mhVisitRefs = cb.load("visitRefs", "FrameClass", long.class, Handle.lookup);
     }
   }
 
@@ -302,210 +579,287 @@ class FrameClass {
     }
   }
 
-  /// Chooses an optimal FrameClass to use for a layout that requires the specified number of ints
-  /// and pointers.
-  static FrameClass select(int nInts, int nPtrs) {
-    // Find the FrameClass that requires the least total memory, taking any required overflow
-    // arrays into account.
-    // This uses the simplest possible approach: just try them all and pick the one with the lowest
-    // cost.
-    // Better would be to precompute the answer for (say) all combinations with nInts < 6 and
-    // nPtrs < 6.
-    FrameClass bestClass = null;
-    long lowestCost = Integer.MAX_VALUE;
-    for (FrameClass c : Frames.CLASSES) {
-      long cost = c.byteSize;
-      // That's a lower bound on our cost.
-      if (cost >= lowestCost) {
-        continue;
-      }
-      // If this class doesn't have enough int fields or pointer fields we'll need to use overflow
-      // arrays, which will add to its cost.
-      int ptrOverflow = nPtrs - c.nPtrs;
-      int intOverflow = nInts - c.nInts;
-      if (intOverflow > 0) {
-        // Never put all our ints in the overflow.  This ensures that varrays can access their
-        // length field directly, but is redundant given that we currently always allocate at least
-        // one int field in each FrameClass.
-        if (c.nInts == 0) {
-          continue;
-        }
-        // An int overflow array is another pointer to keep track of.
-        ptrOverflow++;
-        // Add the extra memory to the cost, plus a penalty for the indirections required on each
-        // access.
-        cost += SizeOf.array(intOverflow, SizeOf.INT) + 2L * intOverflow;
-      }
-      if (ptrOverflow > 0) {
-        // We need some fields to store the overflow arrays in.
-        // Another test that can never fail with our current policy.
-        if (c.nPtrs < 2) {
-          continue;
-        }
-        // The pointer overflow array is itself another pointer.
-        ptrOverflow++;
-        cost += SizeOf.array(ptrOverflow, SizeOf.PTR) + 2L * ptrOverflow;
-      }
-      if (cost < lowestCost) {
-        bestClass = c;
-        lowestCost = cost;
-      }
-    }
-    assert bestClass != null;
-    return bestClass;
+  /// Returns the specified list element, or null if `index` is too large.
+  private static <T> T getIfPresent(List<T> list, int index) {
+    return (list.size() > index) ? list.get(index) : null;
   }
 
-  private static final Op ALLOC_OP =
-      RcOp.forRcMethod(FrameClass.class, "alloc", Allocator.class).build();
+  /// Returns the class that declared the given field.
+  private static Class<?> declaringClass(FrameField field) {
+    return field.get().argTypes.get(0);
+  }
 
-  /// Returns a new instance of this subclass, updating memory counters accordingly.
-  Frame alloc(Allocator allocator) {
-    // TODO: investigate adding a free list to MemoryHelper, as we currently do for arrays
-    Frame result = (Frame) alloc.get();
-    allocator.recordAlloc(result, byteSize);
+  /// Emits instructions to do something with some field of `r`. For each FrameClass that contains
+  /// the field (as returned by `getField`), tests if `r` has that FrameClass and if so executes the
+  /// instructions emitted by `emitter`.
+  ///
+  /// For example, if `getField` is `f -> f.intField` this will assume that `r` is one of the types
+  /// that contains an `i0` field, and emit code to handle them all.
+  private static <T extends FrameField> void forEachClassWithField(
+      CodeBuilder cb, Register r, Function<FrameClass, T> getField, Consumer<T> emitter) {
+    // We can assume that `r` is one of the types for which `getField` returns a non-null value,
+    // so we skip emitting a type check for the last of the possible types.
+    T savedField = null;
+    FrameClass savedFrameClass = null;
+    for (FrameClass frameClass : CLASSES) {
+      if (!used.test(frameClass.index)) {
+        continue;
+      }
+      T field = getField.apply(frameClass);
+      if (field != null && declaringClass(field) == frameClass.javaClass) {
+        // If we have more than one field we start emitting type checks.
+        if (savedField != null) {
+          FutureBlock next = new FutureBlock();
+          new TestBlock.IsNonZero(savedFrameClass.testInstanceOf.result(r))
+              .setBranch(false, next)
+              .addTo(cb);
+          emitter.accept(savedField);
+          cb.setNext(next);
+        }
+        savedField = field;
+        savedFrameClass = frameClass;
+      }
+    }
+    assert savedField != null;
+    emitter.accept(savedField);
+  }
+
+  /// Emits instructions to do something based on `r`'s class and superclasses. Executes the code
+  /// emitted by `handleDirect` with `r`'s class, and (if `handleIndirect` is non-null) the code
+  /// emitted by `handleIndirect` with each of `r`s superclasses.
+  private static void forEachClass(
+      CodeBuilder cb,
+      Register frame,
+      Consumer<FrameClass> handleDirect,
+      Consumer<FrameClass> handleIndirect) {
+    Register argClass = cb.newRegister(Class.class);
+    new SetBlock(argClass, GET_CLASS.result(frame)).addTo(cb);
+    FutureBlock done = new FutureBlock();
+    FutureBlock[] handlers;
+    // If there is a handleIndirect emitter, create a FutureBlock corresponding to each (used)
+    // FrameClass where we will emit the code for that class.
+    if (handleIndirect == null) {
+      handlers = null;
+    } else {
+      handlers = new FutureBlock[CLASSES.size()];
+      Arrays.setAll(handlers, i -> used.test(i) ? new FutureBlock() : null);
+    }
+    for (FrameClass frameClass : CLASSES) {
+      if (frameClass.alloc == null) {
+        continue;
+      }
+      FutureBlock next = new FutureBlock();
+      new TestBlock.IsEq(CodeBuilder.OpCodeType.OBJ, argClass, CodeValue.of(frameClass.javaClass))
+          .setBranch(false, next)
+          .addTo(cb);
+      handleDirect.accept(frameClass);
+      cb.branchTo((handleIndirect == null) ? done : handlers[frameClass.index]);
+      cb.setNext(next);
+    }
+    new ThrowBlock(NEW_ILLEGAL_ARG_EXCEPTION.result()).addTo(cb);
+    if (handleIndirect != null) {
+      for (int i = handlers.length - 1; i >= 0; i--) {
+        if (handlers[i] == null) {
+          continue;
+        }
+        cb.setNext(handlers[i]);
+        handleIndirect.accept(CLASSES.get(i));
+        FrameClass frameClass = CLASSES.get(i);
+        cb.branchTo((frameClass.parent != null) ? handlers[frameClass.parent.index] : done);
+      }
+    }
+    cb.setNext(done);
+  }
+
+  /// Emits instructions to do something with each pointer field declared by `frameClass`.
+  private static void forEachPtrField(FrameClass frameClass, Consumer<PointerField> emitter) {
+    for (int j = frameClass.ptrFields.size() - 1; j >= 0; j--) {
+      PointerField field = frameClass.ptrFields.get(j);
+      if (declaringClass(field) != frameClass.javaClass) {
+        break;
+      }
+      emitter.accept(field);
+    }
+  }
+
+  /// Returns the FrameClass corresponding to the given Frame's type.
+  static FrameClass fromInstance(Frame f) {
+    FrameClass result = CLASSES.get(f.frameClassIndex());
+    assert result.alloc != null;
     return result;
   }
 
-  /// Returns a CodeValue that calls [#alloc(Allocator)] on this FrameClass.
-  CodeValue emitAlloc(Register tstate) {
-    return ALLOC_OP.result(CodeValue.of(this), tstate);
-  }
-
-  /// Multiple methods in this class use Unsafe to access an instance of this FrameClass. Before
-  /// doing so they should always call checkUnsafe with the instance (to ensure that it is actually
-  /// an instance of this FrameClass) and whatever other tests are necessary to confirm the safety
-  /// of the access. These tests should never fail, but we want to make sure that a bug somewhere
-  /// else won't cause these methods to do something terrible.
-  private void checkUnsafe(Object f, boolean safetyCheck) {
-    Preconditions.checkArgument(javaClass.isInstance(f) && safetyCheck);
-  }
-
-  /// Returns true if given a valid byte offset into this FrameClass's non-pointer region.
-  private boolean isValidByteOffset(long offset) {
-    return offset >= 0 && offset < nInts * (long) SizeOf.INT;
-  }
-
-  /// Returns true if given a valid byte offset for an int in this FrameClass's non-pointer region.
-  private boolean isValidIntOffset(long offset) {
-    return isValidByteOffset(offset) && (offset & 3) == 0;
-  }
-
-  /// Returns true if given a valid byte offset for a double in this FrameClass's non-pointer
-  /// region.
-  private boolean isValidDoubleOffset(long offset) {
-    // Our constructor verified that intBase is 4 mod 8, so this check ensures that intBase + offset
-    // is double-aligned.  Because nInts is always odd we don't have to worry about the double
-    // extending past the end of the valid bytes.
-    return isValidByteOffset(offset) && (offset & 7) == 4;
-  }
-
-  /// Returns true if given a valid index for an entry in this FrameClass's pointer region.
-  private boolean isValidPtrIndex(int index) {
-    return index >= 0 && index < nPtrs;
-  }
-
-  /// Returns the offset (from the beginning of an instance) of the pointer field with the given
-  /// index.
-  private int ptrOffset(int index) {
-    return ptrBase + index * SizeOf.PTR;
-  }
-
-  /// Implements [RefCounted#visitRefs] for a Frame using this FrameClass.
-  ///
-  /// @param nPtrs the number of pointers in the Frame's pointer region, including those for any
-  ///   overflow arrays but not including pointers in the overflow arrays.
-  long visitRefs(Frame f, RefVisitor visitor, int nPtrs) {
-    if (nPtrs > 0) {
-      // Make sure that a bug elsewhere won't cause us to do something bad with Unsafe below.
-      checkUnsafe(f, nPtrs <= this.nPtrs);
-      boolean releasing = MemoryHelper.isReleaser(visitor);
-      for (int i = 0; i < nPtrs; i++) {
-        long offset = ptrOffset(i);
-        Object obj = Unsafe.getObject(f, offset);
-        if (obj != null) {
-          if (releasing) {
-            // Not really necessary as long as we're immediately dropping all
-            // released Frames, but in anticipation of adding a free list to TState.
-            Unsafe.putObject(f, offset, null);
-          }
-          visitor.visit(obj);
-        }
-      }
+  /// Returns a new instance of the FrameClass with the given index.
+  @RC.Out
+  static Frame alloc(Allocator allocator, int frameClassIndex) {
+    try {
+      return (Frame) mhAlloc.invokeExact(allocator, frameClassIndex);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
     }
-    return byteSize;
   }
 
-  /// Returns the unsigned byte at the specified offset in the given object, which must be an
-  /// instance of this FrameClass.
-  int getB(Object f, int offset) {
-    checkUnsafe(f, isValidByteOffset(offset));
-    return Unsafe.getByte(f, intBase + offset) & 255;
+  /// Duplicates any instance of a class in [Frames#CLASSES]. Pointer fields are copied by calling
+  /// [Allocator#duplicate].
+  @RC.Out
+  static Frame duplicate(Frame f, TState tstate) {
+    try {
+      return (Frame) mhDuplicate.invokeExact(f, tstate);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
+    }
   }
 
-  /// Sets the byte at the specified offset in the given object, which must be an instance of this
-  /// FrameClass.
-  void setB(Object f, long offset, int value) {
-    assert value >= 0 && value < 256;
-    checkUnsafe(f, isValidByteOffset(offset));
-    Unsafe.putByte(f, intBase + offset, (byte) value);
+  /// Returns the value of the `i0` field for any instance of a class in [Frames#CLASSES] that has
+  /// one.
+  static int getInt(Frame f) {
+    try {
+      return (int) mhGetInt.invokeExact(f);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
+    }
   }
 
-  /// Returns the int at the specified offset in the given object, which must be an instance of this
-  /// FrameClass.
-  int getI(Object f, int offset) {
-    checkUnsafe(f, isValidIntOffset(offset));
-    return Unsafe.getInt(f, intBase + offset);
+  /// Sets the value of the `i0` field for any instance of a class in [Frames#CLASSES] that has one.
+  static void setInt(Frame f, int v) {
+    try {
+      mhSetInt.invokeExact(f, v);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
+    }
   }
 
-  /// Sets the int at the specified offset in the given object, which must be an instance of this
-  /// FrameClass.
-  void setI(Object f, long offset, int value) {
-    checkUnsafe(f, isValidIntOffset(offset));
-    Unsafe.putInt(f, intBase + offset, value);
+  /// Returns the value of the specified `j` field for any instance of a class in [Frames#CLASSES]
+  /// that has one.
+  static long getLong(Frame f, int index) {
+    try {
+      return (long) mhGetLong.invokeExact(f, index);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
+    }
   }
 
-  /// Returns the double at the specified offset in the given object, which must be an instance of
-  /// this FrameClass.
-  double getD(Object f, int offset) {
-    checkUnsafe(f, isValidDoubleOffset(offset));
-    return Unsafe.getDouble(f, intBase + offset);
+  /// Sets the value of the specified `j` field for any instance of a class in [Frames#CLASSES] that
+  /// has one.
+  static void setLong(Frame f, int index, long v) {
+    try {
+      mhSetLong.invokeExact(f, index, v);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
+    }
   }
 
-  /// Sets the double at the specified offset in the given object, which must be an instance of this
-  /// FrameClass.
-  void setD(Object f, long offset, double value) {
-    checkUnsafe(f, isValidDoubleOffset(offset));
-    Unsafe.putDouble(f, intBase + offset, value);
+  /// Returns the value of the specified `x` field for any instance of a class in [Frames#CLASSES]
+  /// that has one.
+  static Object getPtr(Frame f, int index) {
+    try {
+      return mhGetPtr.invokeExact(f, index);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
+    }
   }
 
-  /// Returns the specified pointer from the given object, which must be an instance of this
-  /// FrameClass.
-  Object getX(Frame f, int index) {
-    checkUnsafe(f, isValidPtrIndex(index));
-    return Unsafe.getObject(f, ptrOffset(index));
-  }
-
-  /// Returns the same value as [#getX], but cast to a byte[].
-  byte[] getBytes(Frame f, int index) {
-    return (byte[]) getX(f, index);
-  }
-
-  /// Returns the same value as [#getX], but cast to a Value.
+  /// Returns the same value as [#getPtr(Frame, int)], but cast to a Value. If the stored value is a
+  /// replaced frame it will be updated to the new version.
   Value getValue(Frame f, int index) {
-    return (Value) checkForReplacement(index, getX(f, index), f);
+    return (Value) checkForReplacement(getPtr(f, index), f, ptrFields.get(index).cas);
   }
 
-  /// A MethodHandle of type \`Object <- (FrameClass, int, Object, Frame)\` that calls
-  /// [#checkForReplacement].
-  private static final MethodHandle CHECK_FOR_REPLACEMENT =
-      Handle.forMethod(
-          FrameClass.class, "checkForReplacement", int.class, Object.class, Frame.class);
+  /// Sets the value of the specified `x` field for any instance of a class in [Frames#CLASSES] that
+  /// has one.
+  static void setPtr(Frame f, int index, @RC.In Object v) {
+    try {
+      mhSetPtr.invokeExact(f, index, v);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
+    }
+  }
 
-  /// Checks the value we've just read from the specified pointer field to see if it's a Frame that
-  /// has evolved. If so, returns its replacement and tries to update the field in `f`.
-  Object checkForReplacement(int index, Object v, Frame f) {
+  /// Implements [RefCounted#visitRefs] for any instance of a class in [Frames#CLASSES].
+  static long visitRefs(Frame f, RefVisitor visitor) {
+    try {
+      return (long) mhVisitRefs.invokeExact(f, visitor);
+    } catch (RuntimeException | Error e) {
+      throw e;
+    } catch (Throwable e) {
+      throw new AssertionError(e);
+    }
+  }
+
+  /// Returns a CodeValue equivalent to calling [#getInt(Frame)] at runtime.
+  CodeValue getInt(CodeValue f) {
+    return getInt(f, null);
+  }
+
+  /// Returns a CodeValue equivalent to calling [#getInt(Frame)] at runtime; if `infoOverride` is
+  /// non-null, it will be assumed to be true of the returned value.
+  CodeValue getInt(CodeValue f, ValueInfo infoOverride) {
+    return intField.get().resultWithInfo(infoOverride, f);
+  }
+
+  /// Returns a CodeValue equivalent to calling [#setInt(Frame, int)] at runtime.
+  Block setInt(CodeValue f, CodeValue value) {
+    return intField.set().block(f, value);
+  }
+
+  /// Returns a CodeValue equivalent to calling [#getLong(Frame, int)] at runtime.
+  CodeValue getLong(CodeValue f, int index) {
+    return longFields.get(index).get.result(f);
+  }
+
+  /// Returns a Block equivalent to calling [#setLong(Frame, int, long)] at runtime.
+  Block setLong(CodeValue f, int index, CodeValue value) {
+    return longFields.get(index).set.block(f, value);
+  }
+
+  /// Returns a CodeValue equivalent to calling [#getPtr(Frame, int)] at runtime.
+  CodeValue getPtr(CodeValue f, int index) {
+    return ptrFields.get(index).get.result(f);
+  }
+
+  /// Returns a CodeValue equivalent to calling [#getValue(Frame, int)] at runtime.
+  CodeValue getValue(CodeValue f, int index) {
+    return ptrFields.get(index).getValue.result(f);
+  }
+
+  /// Returns a CodeValue equivalent to calling [#setPtr(Frame, int, Object)] at runtime.
+  Block setPtr(CodeValue f, int index, CodeValue value) {
+    return ptrFields.get(index).set.block(f, value);
+  }
+
+  /// Returns a CodeValue that evaluates to the same result as [#getPtr(CodeValue, int)] but also
+  /// sets the field to null.
+  CodeValue takeX(CodeValue f, int index) {
+    return ptrFields.get(index).take.result(f);
+  }
+
+  /// A wrapper interface for [VarHandle#compareAndSet] on one of Frame's pointer fields.
+  public interface CompareAndSet {
+    boolean compareAndSet(Frame frame, Object expectedValue, Object newValue);
+  }
+
+  /// If `v` (a value we've just read from a pointer field in `f`) is a Frame that has evolved,
+  /// returns its replacement and tries to update the field in `f` using `cas`; otherwise just
+  /// returns `v`.
+  static Object checkForReplacement(Object v, Frame f, CompareAndSet cas) {
     if (v instanceof Frame vf) {
-      Replacement replacement = Frame.getReplacement(vf);
+      Frame.Replacement replacement = Frame.getReplacement(vf);
       if (replacement != null) {
         Frame result = replacement.newFrame;
         if (replacement.isComplete()) {
@@ -517,10 +871,7 @@ class FrameClass {
             // a Value it encountered somewhere), so it's not allowed to modify anything.
             return result;
           }
-          // Since this is a rarely-taken code path, I'm OK taking a little time to
-          // be paranoid before calling Unsafe.
-          checkUnsafe(f, isValidPtrIndex(index));
-          if (Unsafe.compareAndSwapObject(f, ptrOffset(index), vf, result)) {
+          if (cas.compareAndSet(f, vf, result)) {
             result.addRef();
             tstate.dropReference(vf);
           }
@@ -529,27 +880,6 @@ class FrameClass {
       }
     }
     return v;
-  }
-
-  /// Sets the specified pointer in the given object, which must be an instance of this FrameClass.
-  void setX(Frame f, int index, Object value) {
-    checkUnsafe(f, isValidPtrIndex(index));
-    Unsafe.putObject(f, ptrOffset(index), value);
-  }
-
-  /// Nulls the specified pointer in the given object (which must be an instance of this FrameClass)
-  /// and returns its previous value.
-  ///
-  /// (The read/write is not atomic, so if another thread were performing the same action both might
-  /// see the same non-null value; in practice this method is only used when we know the object is
-  /// unshared.)
-  @RC.Out
-  Object takeX(Frame f, int index) {
-    checkUnsafe(f, isValidPtrIndex(index));
-    long offset = ptrOffset(index);
-    Object result = Unsafe.getObject(f, offset);
-    Unsafe.putObject(f, offset, null);
-    return result;
   }
 
   @Override

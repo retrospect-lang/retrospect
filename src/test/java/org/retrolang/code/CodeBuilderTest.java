@@ -45,7 +45,7 @@ public class CodeBuilderTest {
 
   @Before
   public void setup() {
-    cb = new CodeBuilder(new ValueInfo.BinaryOps());
+    cb = new CodeBuilder();
     cb.verbose = true;
   }
 

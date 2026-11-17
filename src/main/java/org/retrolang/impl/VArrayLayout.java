@@ -43,14 +43,8 @@ import org.retrolang.util.StringUtil;
 /// element of the Retrospect array is described by the template, with variable values supplied by
 /// corresponding elements of the Java arrays.
 public class VArrayLayout extends FrameLayout {
-  final Template template;
-
   /// Maps the index of each NumVar in [#template] to its NumEncoding.
   private final NumEncoding[] nvEncodings;
-
-  /// The length of any pointer overflow array required, or zero if this layout's element arrays fit
-  /// in the chosen FrameClass.
-  final int overflowSize;
 
   /// A zero-length, immutable instance of this VArrayLayout.
   final Frame empty;
@@ -116,8 +110,8 @@ public class VArrayLayout extends FrameLayout {
   /// Should only be called directly by the Evolver; other callers should use [#newFromBuilder].
   static VArrayLayout newWithAllocator(Scope scope, Template template, VarAllocator alloc) {
     int ptrSize = alloc.ptrSize();
-    FrameClass frameClass = FrameClass.select(NUM_INTS, ptrSize);
-    return new VArrayLayout(scope, frameClass, ptrSize, template, alloc.shared.nvEncodings());
+    FrameAccess frameAccess = FrameAccess.select(NUM_INTS, ptrSize, null);
+    return new VArrayLayout(scope, frameAccess, ptrSize, template, alloc.shared.nvEncodings());
   }
 
   /// Each varray Frame has a single int field, its length.
@@ -134,31 +128,23 @@ public class VArrayLayout extends FrameLayout {
 
   private VArrayLayout(
       Scope scope,
-      FrameClass frameClass,
+      FrameAccess frameAccess,
       int ptrSize,
       Template template,
       NumEncoding[] nvEncodings) {
-    super(scope, Core.VARRAY, frameClass, Math.min(ptrSize, frameClass.nPtrs));
+    super(template, scope, Core.VARRAY, frameAccess);
     assert !containsToBeSet(template);
-    this.template = template;
     this.nvEncodings = nvEncodings;
     // Since ptrSize includes one array for each NumVar and one array for each RefVar,
     // (ptrSize - nvEncodings.length) is the number of RefVars.
     numRV = ptrSize - nvEncodings.length;
-    overflowSize = (ptrSize <= frameClass.nPtrs) ? 0 : (ptrSize - (frameClass.nPtrs - 1));
-    empty = frameClass.alloc(Allocator.UNCOUNTED);
+    empty = frameAccess.alloc(Allocator.UNCOUNTED);
     // Initialize the layout and length of our empty instance.  We can leave all the element arrays
     // null, since they'll never be accessed.
     empty.layoutOrReplacement = this;
     setNumElements(empty, 0);
-    if (overflowSize != 0) {
-      frameClass.setX(empty, OVERFLOW_FIELD, new Object[overflowSize]);
-    }
     emptyReplacement = new Frame.Replacement(null, empty);
-    baseSize =
-        frameClass.byteSize
-            + ptrSize * SizeOf.ARRAY_HEADER
-            + (overflowSize == 0 ? 0 : SizeOf.array(overflowSize, SizeOf.PTR));
+    baseSize = frameAccess.byteSize() + ptrSize * (long) SizeOf.ARRAY_HEADER;
     long perElementSize = numRV * (long) SizeOf.PTR;
     int maxVarSize = (numRV == 0) ? 1 : 4;
     for (NumEncoding nvEncoding : nvEncodings) {
@@ -168,11 +154,6 @@ public class VArrayLayout extends FrameLayout {
     this.perElementSize = perElementSize;
     this.maxVarSize = maxVarSize;
     this.numberChoice = Choice.forBaseType(Core.NUMBER, template);
-  }
-
-  @Override
-  Template template() {
-    return template;
   }
 
   @Override
@@ -261,12 +242,6 @@ public class VArrayLayout extends FrameLayout {
     return op.result(tstate, size);
   }
 
-  /// Returns the index of the pointer field containing the first element array, i.e. 0 if there is
-  /// no overflow array, 1 if there is.
-  private int firstElementArray() {
-    return (overflowSize == 0) ? 0 : 1;
-  }
-
   @Override
   @RC.Out
   public Frame alloc(TState tstate, int size) {
@@ -290,27 +265,24 @@ public class VArrayLayout extends FrameLayout {
         }
       }
     }
-    Frame result = frameClass.alloc(tstate);
+    Frame result = frameAccess.alloc(tstate);
     result.layoutOrReplacement = this;
     setNumElements(result, size);
     // Each pointer field (except the first, if we're using an overflow array) contains an
     // element array.
-    int start = firstElementArray();
-    for (int i = start; i < nPtrs; i++) {
-      if (omitElementArrays == null || !omitElementArrays.test(i - start)) {
-        frameClass.setX(result, i, allocElementArray(tstate, i - start, size));
-      }
-    }
-    if (overflowSize != 0) {
-      Object[] overflow = tstate.allocObjectArray(overflowSize);
-      frameClass.setX(result, OVERFLOW_FIELD, overflow);
-      for (int i = 0; i < overflowSize; i++) {
-        if (omitElementArrays == null || !omitElementArrays.test(i + nPtrs - 1)) {
-          overflow[i] = allocElementArray(tstate, i + nPtrs - 1, size);
-        }
+    int numArrays = numVarIndexLimit() + numRV;
+    for (int index = 0; index < numArrays; index++) {
+      if (omitElementArrays == null || !omitElementArrays.test(index)) {
+        frameAccess.setX(result, index, allocElementArray(tstate, index, size));
       }
     }
     return result;
+  }
+
+  /// Returns a CodeValue that creates a frame with this layout but does not initialize it.
+  private CodeValue allocUninitialized(Register tstate) {
+    CodeValue result = frameAccess.alloc(tstate);
+    return Frame.SET_LAYOUT_OR_REPLACEMENT_AND_RETURN.result(result, CodeValue.of(this));
   }
 
   Op allocOp(boolean build) {
@@ -334,28 +306,12 @@ public class VArrayLayout extends FrameLayout {
           .addTo(cb);
       new ReturnBlock(CodeValue.of(empty)).addTo(cb);
       cb.setNext(sizeNonZero);
-      Register result = cb.newRegister(frameClass.javaClass);
-      new SetBlock(result, frameClass.emitAlloc(tstate)).addTo(cb);
-      Frame.SET_LAYOUT_OR_REPLACEMENT.block(result, CodeValue.of(this)).addTo(cb);
-      frameClass.setIntField.get(LENGTH_FIELD).block(result, size).addTo(cb);
-      int start = firstElementArray();
-      for (int i = start; i < nPtrs; i++) {
-        frameClass
-            .setPtrField
-            .get(i)
-            .block(result, emitAllocElementArray(tstate, i - start, size))
-            .addTo(cb);
-      }
-      if (overflowSize != 0) {
-        Register overflow = cb.newRegister(Object[].class);
-        new SetBlock(overflow, TState.ALLOC_OBJ_ARRAY_OP.result(tstate, CodeValue.of(overflowSize)))
-            .addTo(cb);
-        frameClass.setPtrField.get(OVERFLOW_FIELD).block(result, overflow).addTo(cb);
-        for (int i = 0; i < overflowSize; i++) {
-          RcOp.SET_OBJ_ARRAY_ELEMENT
-              .block(overflow, CodeValue.of(i), emitAllocElementArray(tstate, i + nPtrs - 1, size))
-              .addTo(cb);
-        }
+      Register result = cb.newRegister(frameAccess.frameClass().javaClass());
+      new SetBlock(result, allocUninitialized(tstate)).addTo(cb);
+      frameAccess.setI(result, LENGTH_FIELD, size).addTo(cb);
+      int numArrays = numVarIndexLimit() + numRV;
+      for (int index = 0; index < numArrays; index++) {
+        frameAccess.setX(result, index, emitAllocElementArray(tstate, index, size)).addTo(cb);
       }
       new ReturnBlock(result).addTo(cb);
       MethodHandle mh =
@@ -373,14 +329,7 @@ public class VArrayLayout extends FrameLayout {
   /// Returns the byte[] or Object[] for the specified variable; see [#varIndex] for the
   /// interpretation of `index`.
   Object getElementArray(Frame f, int index) {
-    // Skip over the overflow array, if present
-    index += firstElementArray();
-    if (index < nPtrs) {
-      return frameClass.getX(f, index);
-    } else {
-      Object[] overflow = (Object[]) frameClass.getX(f, OVERFLOW_FIELD);
-      return overflow[index - nPtrs];
-    }
+    return frameAccess.getX(f, index);
   }
 
   byte[] getElementArray(Frame f, Template.NumVar var) {
@@ -393,23 +342,7 @@ public class VArrayLayout extends FrameLayout {
   }
 
   private CodeValue getElementArray(CodeValue frame, Template t) {
-    int index = firstElementArray() + varIndex(t);
-    if (index < nPtrs) {
-      return frameClass.getPtrField.get(index).result(frame);
-    } else {
-      CodeValue overflow = frameClass.getPtrField.get(OVERFLOW_FIELD).result(frame);
-      return Op.OBJ_ARRAY_ELEMENT.result(overflow, CodeValue.of(index - nPtrs));
-    }
-  }
-
-  private CodeValue elementArray(CodeValue frame, Template t) {
-    int index = firstElementArray() + varIndex(t);
-    if (index < nPtrs) {
-      return frameClass.getPtrField.get(index).result(frame);
-    } else {
-      CodeValue overflow = frameClass.getPtrField.get(OVERFLOW_FIELD).result(frame);
-      return Op.OBJ_ARRAY_ELEMENT.result(overflow, CodeValue.of(index - nPtrs));
-    }
+    return frameAccess.getX(frame, varIndex(t));
   }
 
   /// Sets the element array used for the specified variable; see [#varIndex] for the interpretation
@@ -421,15 +354,8 @@ public class VArrayLayout extends FrameLayout {
     assert (index < numVarIndexLimit())
         ? ((byte[]) array).length >= numElements(f) * nvEncodings[index].nBytes
         : ((Object[]) array).length >= numElements(f);
-    index += firstElementArray();
-    if (index < nPtrs) {
-      assert frameClass.getX(f, index) == null;
-      frameClass.setX(f, index, array);
-    } else {
-      Object[] overflow = (Object[]) frameClass.getX(f, OVERFLOW_FIELD);
-      assert overflow[index - nPtrs] == null;
-      overflow[index - nPtrs] = array;
-    }
+    assert frameAccess.getX(f, index) == null;
+    frameAccess.setX(f, index, array);
   }
 
   /// Clears some of the given frame's pointers to its element arrays; see [#varIndex] for the
@@ -440,13 +366,7 @@ public class VArrayLayout extends FrameLayout {
   /// released along with it.
   void clearElementArrays(Frame f, int[] indices) {
     for (int index : indices) {
-      index += firstElementArray();
-      if (index < nPtrs) {
-        frameClass.setX(f, index, null);
-      } else {
-        Object[] overflow = (Object[]) frameClass.getX(f, OVERFLOW_FIELD);
-        overflow[index - nPtrs] = null;
-      }
+      frameAccess.setX(f, index, null);
     }
   }
 
@@ -478,7 +398,7 @@ public class VArrayLayout extends FrameLayout {
       result = f;
       copy = false;
     } else {
-      result = frameClass.alloc(tstate);
+      result = frameAccess.alloc(tstate);
       result.layoutOrReplacement = this;
       copy = true;
     }
@@ -486,30 +406,13 @@ public class VArrayLayout extends FrameLayout {
     int newSize = size + addSize - removeSize;
     assert newSize >= 0;
     setNumElements(result, newSize);
-    int start = firstElementArray();
-    for (int i = start; i < nPtrs; i++) {
-      Object array = frameClass.getX(f, i);
+    int numArrays = numVarIndexLimit() + numRV;
+    for (int index = 0; index < numArrays; index++) {
+      Object array = frameAccess.getX(f, index);
       array =
           removeRangeFromElementArray(
-              tstate, array, i - start, size, keepPrefix, removeSize, addSize, copy);
-      frameClass.setX(result, i, array);
-    }
-    if (overflowSize != 0) {
-      Object[] fOverflow = (Object[]) frameClass.getX(f, OVERFLOW_FIELD);
-      Object[] resultOverflow;
-      if (!copy) {
-        resultOverflow = fOverflow;
-      } else {
-        resultOverflow = tstate.allocObjectArray(overflowSize);
-        frameClass.setX(result, OVERFLOW_FIELD, resultOverflow);
-      }
-      for (int i = 0; i < overflowSize; i++) {
-        Object array = fOverflow[i];
-        array =
-            removeRangeFromElementArray(
-                tstate, array, i + nPtrs - 1, size, keepPrefix, removeSize, addSize, copy);
-        resultOverflow[i] = array;
-      }
+              tstate, array, index, size, keepPrefix, removeSize, addSize, copy);
+      frameAccess.setX(result, index, array);
     }
     if (copy) {
       tstate.dropReference(f);
@@ -590,7 +493,7 @@ public class VArrayLayout extends FrameLayout {
       Register removeSize = cb.newArg(int.class);
       Register addSize = cb.newArg(int.class);
 
-      Register result = cb.newRegister(frameClass.javaClass);
+      Register result = cb.newRegister(frameAccess.frameClass().javaClass());
       Register copy = cb.newRegister(int.class);
       {
         FutureBlock needCopy = new FutureBlock();
@@ -600,50 +503,23 @@ public class VArrayLayout extends FrameLayout {
         new SetBlock(result, frame).addTo(cb);
         new SetBlock(copy, CodeValue.ZERO).addTo(cb);
         FutureBlock done = cb.swapNext(needCopy);
-        new SetBlock(result, frameClass.emitAlloc(tstate)).addTo(cb);
-        Frame.SET_LAYOUT_OR_REPLACEMENT.block(result, CodeValue.of(this)).addTo(cb);
+        new SetBlock(result, allocUninitialized(tstate)).addTo(cb);
         new SetBlock(copy, CodeValue.ONE).addTo(cb);
         cb.mergeNext(done);
       }
       Register size = cb.newRegister(int.class);
-      new SetBlock(size, frameClass.getIntField.get(LENGTH_FIELD).result(frame)).addTo(cb);
+      new SetBlock(size, frameAccess.getI(frame, LENGTH_FIELD)).addTo(cb);
       Register newSize = cb.newRegister(int.class);
       new SetBlock(newSize, Op.SUBTRACT_INTS.result(Op.ADD_INTS.result(size, addSize), removeSize))
           .addTo(cb);
-      frameClass.setIntField.get(LENGTH_FIELD).block(result, newSize).addTo(cb);
-      int start = firstElementArray();
-      for (int i = start; i < nPtrs; i++) {
-        CodeValue array = frameClass.getPtrField.get(i).result(frame);
+      frameAccess.setI(result, LENGTH_FIELD, newSize).addTo(cb);
+      int numArrays = numVarIndexLimit() + numRV;
+      for (int index = 0; index < numArrays; index++) {
+        CodeValue array = frameAccess.getX(frame, index);
         array =
             emitRemoveRangeFromElementArray(
-                tstate, array, i - start, size, keepPrefix, removeSize, addSize, copy);
-        frameClass.setPtrField.get(i).block(result, array).addTo(cb);
-      }
-      if (overflowSize != 0) {
-        Register fOverflow = cb.newRegister(Object[].class);
-        new SetBlock(fOverflow, frameClass.getPtrField.get(OVERFLOW_FIELD).result(frame)).addTo(cb);
-        Register resultOverflow = cb.newRegister(Object[].class);
-        {
-          FutureBlock copyRequested = new FutureBlock();
-          new TestBlock.IsEq(OpCodeType.INT, copy, CodeValue.ZERO)
-              .setBranch(false, copyRequested)
-              .addTo(cb);
-          new SetBlock(resultOverflow, fOverflow).addTo(cb);
-          FutureBlock done = cb.swapNext(copyRequested);
-          new SetBlock(
-                  resultOverflow,
-                  TState.ALLOC_OBJ_ARRAY_OP.result(tstate, CodeValue.of(overflowSize)))
-              .addTo(cb);
-          frameClass.setPtrField.get(OVERFLOW_FIELD).block(result, resultOverflow).addTo(cb);
-          cb.mergeNext(done);
-        }
-        for (int i = 0; i < overflowSize; i++) {
-          CodeValue array = Op.OBJ_ARRAY_ELEMENT.result(fOverflow, CodeValue.of(i));
-          array =
-              emitRemoveRangeFromElementArray(
-                  tstate, array, i + nPtrs - 1, size, keepPrefix, removeSize, addSize, copy);
-          RcOp.SET_OBJ_ARRAY_ELEMENT.block(resultOverflow, CodeValue.of(i), array).addTo(cb);
-        }
+                tstate, array, index, size, keepPrefix, removeSize, addSize, copy);
+        frameAccess.setX(result, index, array).addTo(cb);
       }
       {
         FutureBlock done = new FutureBlock();
@@ -718,7 +594,7 @@ public class VArrayLayout extends FrameLayout {
       tstate.dropValue(dst);
     }
     Frame srcFrame = (Frame) src;
-    assert frameClass.javaClass.isInstance(srcFrame);
+    assert frameAccess.frameClass().javaClass().isInstance(srcFrame);
     int iDstStart = NumValue.asInt(dstStart);
     int iSrcStart = NumValue.asInt(srcStart);
     int iCount = NumValue.asInt(count);
@@ -731,20 +607,11 @@ public class VArrayLayout extends FrameLayout {
       }
       return dstFrame;
     }
-    int start = firstElementArray();
-    for (int i = start; i < nPtrs; i++) {
-      Object dstArray = frameClass.getX(dstFrame, i);
-      Object srcArray = frameClass.getX(srcFrame, i);
-      copyRangeFromElementArray(i - start, dstArray, iDstStart, srcArray, iSrcStart, iCount);
-    }
-    if (overflowSize != 0) {
-      Object[] dstOverflow = (Object[]) frameClass.getX(dstFrame, OVERFLOW_FIELD);
-      Object[] srcOverflow = (Object[]) frameClass.getX(srcFrame, OVERFLOW_FIELD);
-      for (int i = 0; i < overflowSize; i++) {
-        Object dstArray = dstOverflow[i];
-        Object srcArray = srcOverflow[i];
-        copyRangeFromElementArray(i + nPtrs - 1, dstArray, iDstStart, srcArray, iSrcStart, iCount);
-      }
+    int numArrays = numVarIndexLimit() + numRV;
+    for (int index = 0; index < numArrays; index++) {
+      Object dstArray = frameAccess.getX(dstFrame, index);
+      Object srcArray = frameAccess.getX(srcFrame, index);
+      copyRangeFromElementArray(index, dstArray, iDstStart, srcArray, iSrcStart, iCount);
     }
     return dstFrame;
   }
@@ -790,8 +657,8 @@ public class VArrayLayout extends FrameLayout {
           case COPY_NUM:
             NumVar srcVar = (NumVar) basic.src;
             NumVar dstVar = (NumVar) basic.dst;
-            CodeValue srcArray = elementArray(src, srcVar);
-            CodeValue dstArray = elementArray(dst, dstVar);
+            CodeValue srcArray = srcLayout.getElementArray(src, srcVar);
+            CodeValue dstArray = getElementArray(dst, dstVar);
             if (dstVar.encoding == srcVar.encoding) {
               emitCopyRangeFromElementArray(
                   codeGen.cb, dstVar.encoding, dstArray, dstStart, srcArray, srcStart, count);
@@ -829,23 +696,11 @@ public class VArrayLayout extends FrameLayout {
       Register src = cb.newArg(Frame.class);
       Register srcStart = cb.newArg(int.class);
       Register count = cb.newArg(int.class);
-      int start = firstElementArray();
-      for (int i = start; i < nPtrs; i++) {
-        CodeValue srcArray = frameClass.getPtrField.get(i).result(src);
-        CodeValue dstArray = frameClass.getPtrField.get(i).result(dst);
-        emitCopyRangeFromElementArray(cb, i - start, dstArray, dstStart, srcArray, srcStart, count);
-      }
-      if (overflowSize != 0) {
-        Register srcOverflow = cb.newRegister(Object[].class);
-        new SetBlock(srcOverflow, frameClass.getPtrField.get(OVERFLOW_FIELD).result(src)).addTo(cb);
-        Register dstOverflow = cb.newRegister(Object[].class);
-        new SetBlock(dstOverflow, frameClass.getPtrField.get(OVERFLOW_FIELD).result(dst)).addTo(cb);
-        for (int i = 0; i < overflowSize; i++) {
-          CodeValue srcArray = Op.OBJ_ARRAY_ELEMENT.result(srcOverflow, CodeValue.of(i));
-          CodeValue dstArray = Op.OBJ_ARRAY_ELEMENT.result(dstOverflow, CodeValue.of(i));
-          emitCopyRangeFromElementArray(
-              cb, i + nPtrs - 1, dstArray, dstStart, srcArray, srcStart, count);
-        }
+      int numArrays = numVarIndexLimit() + numRV;
+      for (int index = 0; index < numArrays; index++) {
+        CodeValue srcArray = frameAccess.getX(src, index);
+        CodeValue dstArray = frameAccess.getX(dst, index);
+        emitCopyRangeFromElementArray(cb, index, dstArray, dstStart, srcArray, srcStart, count);
       }
       new ReturnBlock(null).addTo(cb);
       MethodHandle mh =
@@ -902,17 +757,17 @@ public class VArrayLayout extends FrameLayout {
 
   @Override
   int numElements(Frame f) {
-    return frameClass.getI(f, LENGTH_FIELD_OFFSET);
-  }
-
-  CodeValue numElements(CodeValue frame) {
-    return frameClass.getIntField.get(LENGTH_FIELD).resultWithInfo(NON_NEGATIVE_INT, frame);
+    return frameAccess.getI(f, LENGTH_FIELD_OFFSET);
   }
 
   private static final ValueInfo NON_NEGATIVE_INT = ValueInfo.IntRange.of(0, Integer.MAX_VALUE);
 
+  CodeValue numElements(CodeValue frame) {
+    return frameAccess.getI(frame, LENGTH_FIELD, NON_NEGATIVE_INT);
+  }
+
   private void setNumElements(Frame f, int size) {
-    frameClass.setI(f, LENGTH_FIELD_OFFSET, size);
+    frameAccess.setI(f, LENGTH_FIELD_OFFSET, size);
   }
 
   @Override
@@ -921,20 +776,10 @@ public class VArrayLayout extends FrameLayout {
   }
 
   void clearElements(TState tstate, Frame f, int start, int end) {
-    if (numRV == 0) {
-      return;
-    }
-    int firstPtrElement = firstElementArray() + numVarIndexLimit();
-    for (int i = firstPtrElement; i < nPtrs; i++) {
-      Object[] elementArray = (Object[]) frameClass.getX(f, i);
+    int rvStart = numVarIndexLimit();
+    for (int i = 0; i < numRV; i++) {
+      Object[] elementArray = (Object[]) frameAccess.getX(f, rvStart + i);
       tstate.clearElements(elementArray, start, end);
-    }
-    if (overflowSize != 0) {
-      Object[] overflow = (Object[]) frameClass.getX(f, OVERFLOW_FIELD);
-      for (int i = Math.max(0, firstPtrElement - nPtrs); i < overflowSize; i++) {
-        Object[] elementArray = (Object[]) overflow[i];
-        tstate.clearElements(elementArray, start, end);
-      }
     }
   }
 
@@ -973,18 +818,10 @@ public class VArrayLayout extends FrameLayout {
     new TestBlock.IsEq(CodeBuilder.OpCodeType.INT, start, end)
         .setBranch(true, rangeEmpty)
         .addTo(cb);
-    int firstPtrElement = firstElementArray() + numVarIndexLimit();
-    for (int i = firstPtrElement; i < nPtrs; i++) {
-      CodeValue elementArray = frameClass.getPtrField.get(i).result(frame);
+    int rvStart = numVarIndexLimit();
+    for (int i = 0; i < numRV; i++) {
+      CodeValue elementArray = frameAccess.getX(frame, rvStart + i);
       TState.CLEAR_ARRAY_ELEMENTS_OP.block(tstate, elementArray, start, end).addTo(cb);
-    }
-    if (overflowSize != 0) {
-      Register overflow = cb.newRegister(Object[].class);
-      new SetBlock(overflow, frameClass.getPtrField.get(OVERFLOW_FIELD).result(frame)).addTo(cb);
-      for (int i = Math.max(0, firstPtrElement - nPtrs); i < overflowSize; i++) {
-        CodeValue elementArray = Op.OBJ_ARRAY_ELEMENT.result(overflow, CodeValue.of(i));
-        TState.CLEAR_ARRAY_ELEMENTS_OP.block(tstate, elementArray, start, end).addTo(cb);
-      }
     }
     cb.mergeNext(rangeEmpty);
     new ReturnBlock(null).addTo(cb);
@@ -1060,6 +897,7 @@ public class VArrayLayout extends FrameLayout {
           public void setValue(int index, @RC.In Value value) {
             Object[] array = (Object[]) getElementArray(f, index + numVarIndexLimit());
             TState.fillElements(array, start, end, value);
+            tstate.dropValue(value);
           }
         };
     if (!template.setValue(tstate, newElement, sink)) {
@@ -1103,7 +941,7 @@ public class VArrayLayout extends FrameLayout {
             } else {
               op = TState.FILL_ARRAY_ELEMENTS_OP;
             }
-            op.block(elementArray(f, t), start, end, v).addTo(codeGen.cb);
+            op.block(getElementArray(f, t), start, end, v).addTo(codeGen.cb);
           }
         };
     CopyPlan plan = CopyPlan.create(newElement, template, true);

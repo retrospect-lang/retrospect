@@ -588,9 +588,7 @@ public final class MatrixCore {
         result = FrameLayout.newArray(tstate, layout, iSize, initial);
       } else {
         tstate.reserve(null, iSize);
-        Object[] array = tstate.allocObjectArray(iSize);
-        Arrays.fill(array, 0, iSize, initial);
-        RefCounted.addRef(initial, iSize);
+        Object[] array = tstate.allocateAndFill(iSize, initial);
         result = tstate.asArrayValue(array, iSize);
       }
     }

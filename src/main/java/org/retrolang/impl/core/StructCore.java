@@ -18,7 +18,6 @@ package org.retrolang.impl.core;
 
 import static org.retrolang.impl.Value.addRef;
 
-import java.util.Arrays;
 import org.retrolang.impl.BaseType;
 import org.retrolang.impl.Condition;
 import org.retrolang.impl.Core;
@@ -26,7 +25,6 @@ import org.retrolang.impl.Err;
 import org.retrolang.impl.Err.BuiltinException;
 import org.retrolang.impl.NumValue;
 import org.retrolang.impl.RC;
-import org.retrolang.impl.RefCounted;
 import org.retrolang.impl.StructType;
 import org.retrolang.impl.TState;
 import org.retrolang.impl.Value;
@@ -193,9 +191,7 @@ public class StructCore {
           if (size == 0) {
             tstate.setResult(structType.asValue());
           } else {
-            Object[] elements = tstate.allocObjectArray(size);
-            Arrays.fill(elements, 0, size, initial);
-            RefCounted.addRef(initial, size);
+            Object[] elements = tstate.allocateAndFill(size, initial);
             tstate.setResult(tstate.asCompoundValue(structType, elements));
           }
         });

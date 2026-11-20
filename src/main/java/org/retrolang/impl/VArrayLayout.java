@@ -22,7 +22,6 @@ import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.IntStream;
 import org.retrolang.code.CodeBuilder;
 import org.retrolang.code.CodeBuilder.OpCodeType;
 import org.retrolang.code.CodeValue;
@@ -1059,9 +1058,7 @@ public class VArrayLayout extends FrameLayout {
           @Override
           public void setValue(int index, @RC.In Value value) {
             Object[] array = (Object[]) getElementArray(f, index + numVarIndexLimit());
-            assert IntStream.range(start, end).allMatch(i -> array[i] == null);
-            Arrays.fill(array, start, end, value);
-            RefCounted.addRef(value, end - start - 1);
+            TState.fillElements(array, start, end, value);
           }
         };
     if (!template.setValue(tstate, newElement, sink)) {

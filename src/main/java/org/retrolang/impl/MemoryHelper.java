@@ -215,6 +215,13 @@ public class MemoryHelper implements Allocator {
     RefCounted.addRef(newElement, end - start);
   }
 
+  /// Allocates a new Object[] and fills it with references to the given value.
+  public Object[] allocateAndFill(int size, Object initial) {
+    Object[] result = allocObjectArray(size);
+    fillElements(result, 0, size, initial);
+    return result;
+  }
+
   /// Returns true if the given RefVisitor is a ReleaseVisitor, i.e. we are dropping the objects
   /// visited.
   public static boolean isReleaser(RefVisitor visitor) {

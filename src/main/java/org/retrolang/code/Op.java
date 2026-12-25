@@ -44,7 +44,7 @@ import org.retrolang.util.Bits;
 /// An Op represents an operation that can be performed by the JVM, typically by a simple opcode or
 /// method call. Each Op has fixed number of arguments of specified types, and a result type (which
 /// may be void for Ops that return no result). An Op is used to construct an [Op.Result].
-public class Op {
+public class Op implements Emitter.ArgEmitter {
 
   /// An OpSimplifier is used to implement the [Op.Result#simplify] method.
   public interface OpSimplifier {
@@ -63,11 +63,21 @@ public class Op {
 
   /// An OpEmit is used to implement the [Op.Result#push] method.
   public interface OpEmit {
-    void emit(Emitter emitter, Result result);
+    /// Emits bytecodes to leave the result of this Op applied to the given arguments on the stack.
+    /// `argEmitter` should be used to push each of the arguments, as needed.
+    void emit(Emitter emitter, Emitter.ArgEmitter argEmitter, ImmutableList<CodeValue> args);
+  }
 
-    default void emit(Emitter emitter, Result result, Class<?> type) {
-      emit(emitter, result);
-      emitter.coerce(result.type(), type);
+  /// A simplified version of [OpEmit].
+  public interface SimpleOpEmit extends OpEmit {
+    /// Emits bytecodes to leave the result of this Op on the stack, assuming that its arguments
+    /// have already been pushed.
+    void emit(Emitter emitter);
+
+    default void emit(
+        Emitter emitter, Emitter.ArgEmitter argEmitter, ImmutableList<CodeValue> args) {
+      argEmitter.pushArgs(emitter, args);
+      emit(emitter);
     }
   }
 
@@ -251,6 +261,23 @@ public class Op {
     this.resultInfo = builder.resultInfo;
   }
 
+  /// Creates a new Op from one that has a void result type; the new Op invokes the original one and
+  /// then returns the specified argument.
+  protected Op(Op voidOp, int argIndex) {
+    Preconditions.checkArgument(
+        voidOp.resultType == void.class && argIndex >= 0 && argIndex < voidOp.argTypes.size());
+    this.name = voidOp.name + "+return" + argIndex;
+    this.resultType = voidOp.argTypes.get(argIndex);
+    this.argTypes = voidOp.argTypes;
+    this.hasSideEffect = voidOp.hasSideEffect;
+    assert this.hasSideEffect;
+    this.hasInfoSensitiveSimplifier = false;
+    this.mh = null;
+    this.opEmit = new ReturningArg(voidOp, argIndex);
+    this.simplifiers = ImmutableList.of();
+    this.resultInfo = null;
+  }
+
   /// Returns a new CodeValue that applies this Op to the given arguments.
   public final CodeValue result(CodeValue... args) {
     return resultWithInfo(null, args);
@@ -264,13 +291,13 @@ public class Op {
 
   /// Returns a new CodeValue that applies this Op to the given args. If `infoOverride` is non-null,
   /// asserts that the result satisfies the given ValueInfo.
-  public CodeValue resultWithInfo(ValueInfo infoOverride, CodeValue... args) {
+  public final CodeValue resultWithInfo(ValueInfo infoOverride, CodeValue... args) {
     return resultWithInfo(infoOverride, ImmutableList.copyOf(args));
   }
 
   /// Returns a new CodeValue that applies this Op to the given args. If `infoOverride` is non-null,
   /// asserts that the result satisfies the given ValueInfo.
-  public CodeValue resultWithInfo(ValueInfo infoOverride, ImmutableList<CodeValue> args) {
+  public final CodeValue resultWithInfo(ValueInfo infoOverride, ImmutableList<CodeValue> args) {
     return resultWithInfo(infoOverride, args, i -> ValueInfo.ANY);
   }
 
@@ -305,11 +332,93 @@ public class Op {
     return null;
   }
 
+  /// Returns a new Op that performs the same operation as this Op and then returns the specified
+  /// argument. Only valid on Ops with a void [#resultType].
+  public Op returningArg(int i) {
+    return new Op(this, i);
+  }
+
+  /// If this Op was created by a call to [#returningArg], returns the index that was passed;
+  /// otherwise returns -1.
+  public int returnsArg() {
+    return (opEmit instanceof ReturningArg ra) ? ra.argIndex : -1;
+  }
+
   /// Emits code to push the result of applying this Op to the given args.
   public void emit(Emitter emitter, CodeValue... args) {
-    // It's too late to do the usual simplification, etc.; just create a Result and immediately
-    // call push().
-    new Result(this, ImmutableList.copyOf(args), null).push(emitter, resultType);
+    emit(emitter, this, ImmutableList.copyOf(args), resultType);
+  }
+
+  /// Emits code to push the result of applying this Op to the given args, using given ArgEmitter
+  /// and coercing the result to the given type if necessary.
+  public void emit(
+      Emitter emitter,
+      Emitter.ArgEmitter argEmitter,
+      ImmutableList<CodeValue> args,
+      Class<?> type) {
+    int initialStackDepth = emitter.currentStackDepth();
+    emit(emitter, argEmitter, args);
+    emitter.coerce(resultType, type);
+    emitter.setStackDepth(
+        initialStackDepth + (type == void.class ? 0 : OpCodeType.localSize(type)));
+  }
+
+  /// Emits code to push the result of applying this Op to the given args, using given ArgEmitter.
+  private void emit(Emitter emitter, Emitter.ArgEmitter argEmitter, ImmutableList<CodeValue> args) {
+    if (opEmit == null) {
+      emitter.pushX(mh, MethodHandle.class);
+      argEmitter.pushArgs(emitter, args);
+      emitter.emitInvokeExact(mh);
+    } else {
+      opEmit.emit(emitter, argEmitter, args);
+    }
+  }
+
+  /// Pushes one argument, coercing it to the required type.
+  @Override
+  public void pushArg(Emitter emitter, int index, CodeValue arg) {
+    arg.push(emitter, argTypes.get(index));
+  }
+
+  /// An implementation of [OpEmit] for Ops created by [#returningArg].
+  private record ReturningArg(Op voidOp, int argIndex) implements OpEmit {
+    @Override
+    public void emit(
+        Emitter emitter, Emitter.ArgEmitter argEmitter, ImmutableList<CodeValue> args) {
+      CodeValue result = args.get(argIndex);
+      Class<?> resultType = voidOp.argTypes.get(argIndex);
+      if (!(result instanceof Result)) {
+        // If it's a register or const, skip the stack games and just push it after the call.
+        voidOp.emit(emitter, argEmitter, args);
+        result.push(emitter, resultType);
+        return;
+      }
+      // If it's an OpResult, we only want to evaluate it once so we use dup (or dup_x1 or dup_x2)
+      // to save it back on the stack where it will be left when we're done.
+      int initialStackDepth = emitter.currentStackDepth();
+      int argSize = OpCodeType.localSize(resultType);
+      Emitter.ArgEmitter wrappedArgEmitter =
+          (e2, index, arg) -> {
+            argEmitter.pushArg(e2, index, arg);
+            if (index == argIndex) {
+              int over = emitter.currentStackDepth() - argSize - initialStackDepth;
+              emitter.mv.visitInsn(dupOpCode(argSize, over));
+              emitter.addToStackDepth(argSize);
+            }
+          };
+      voidOp.emit(emitter, wrappedArgEmitter, args);
+    }
+
+    private static int dupOpCode(int size, int over) {
+      assert size == 1 || size == 2;
+      return switch (over) {
+        case 0 -> (size == 1) ? Opcodes.DUP : Opcodes.DUP2;
+        case 1 -> (size == 1) ? Opcodes.DUP_X1 : Opcodes.DUP2_X1;
+        case 2 -> (size == 1) ? Opcodes.DUP_X2 : Opcodes.DUP2_X2;
+        default ->
+            throw new IllegalStateException(String.format("Can't dup %s over %s", size, over));
+      };
+    }
   }
 
   /// Returns an Op that reads the specified field from an object of the given Class.
@@ -415,11 +524,9 @@ public class Op {
     } else {
       opCode = Opcodes.INVOKEVIRTUAL;
     }
-    OpEmit opEmit =
-        (emitter, result) -> {
-          result.pushArgs(emitter);
-          emitter.mv.visitMethodInsn(opCode, className, methodName, typeDescriptor, isInterface);
-        };
+    SimpleOpEmit opEmit =
+        emitter ->
+            emitter.mv.visitMethodInsn(opCode, className, methodName, typeDescriptor, isInterface);
     return new Builder(name, mh, opEmit);
   }
 
@@ -449,19 +556,6 @@ public class Op {
       this.op = op;
       this.args = args;
       this.infoOverride = infoOverride;
-    }
-
-    /// Emits instructions to push the arguments on the stack, in order, with the types expected by
-    /// the Op.
-    public void pushArgs(Emitter emitter) {
-      for (int i = 0; i < args.size(); i++) {
-        pushArg(emitter, i, op.argTypes.get(i));
-      }
-    }
-
-    /// Emits instructions to a single argument on the stack.
-    public void pushArg(Emitter emitter, int i, Class<?> type) {
-      args.get(i).push(emitter, type);
     }
 
     @Override
@@ -523,17 +617,7 @@ public class Op {
 
     @Override
     public void push(Emitter emitter, Class<?> type) {
-      int initialStackDepth = emitter.currentStackDepth();
-      if (op.opEmit == null) {
-        emitter.pushX(op.mh, MethodHandle.class);
-        pushArgs(emitter);
-        emitter.emitInvokeExact(op.mh);
-        emitter.coerce(op.resultType, type);
-      } else {
-        op.opEmit.emit(emitter, this, type);
-      }
-      emitter.setStackDepth(
-          initialStackDepth + (type == void.class ? 0 : OpCodeType.localSize(type)));
+      op.emit(emitter, op, args, type);
     }
 
     @Override
@@ -614,8 +698,9 @@ public class Op {
     }
 
     @Override
-    public void emit(Emitter emitter, Result result) {
-      result.pushArgs(emitter);
+    public void emit(
+        Emitter emitter, Emitter.ArgEmitter argEmitter, ImmutableList<CodeValue> args) {
+      argEmitter.pushArgs(emitter, args);
       // Everything except "take" is just a single instruction.
       if (opCode != TAKE_OPCODE) {
         emitInstruction(emitter, opCode);
@@ -623,7 +708,7 @@ public class Op {
       }
       // If the argument is a Register (or Const, although that seems unlikely) we can easily push
       // it a second time, but if it's a Result it's worth a DUP/SWAP to avoid doing it twice.
-      boolean useDup = (result.args.get(0) instanceof Result);
+      boolean useDup = (args.get(0) instanceof Result);
       if (useDup) {
         emitter.mv.visitInsn(Opcodes.DUP);
       }
@@ -631,7 +716,7 @@ public class Op {
       if (useDup) {
         emitter.mv.visitInsn(Opcodes.SWAP);
       } else {
-        result.pushArgs(emitter);
+        argEmitter.pushArgs(emitter, args);
       }
       emitter.mv.visitInsn(Opcodes.ACONST_NULL);
       emitter.addToStackDepth(useDup ? 2 : 1);
@@ -647,13 +732,8 @@ public class Op {
 
   /// Returns a new Builder for an Op that is implemented by a simple instruction.
   public static Builder simple(String name, int opcode, Class<?> resultType, Class<?>... argTypes) {
-    OpEmit emit = (emitter, result) -> emitOpcode(opcode, emitter, result);
+    SimpleOpEmit emit = emitter -> emitter.mv.visitInsn(opcode);
     return simple(name, emit, resultType, argTypes);
-  }
-
-  private static void emitOpcode(int opcode, Emitter emitter, Result result) {
-    result.pushArgs(emitter);
-    emitter.mv.visitInsn(opcode);
   }
 
   /// An Op implemented by the IADD instruction.
@@ -895,6 +975,20 @@ public class Op {
           .withConstSimplifier((x, y) -> ((int) x) << ((int) y))
           .build();
 
+  /// An Op implemented by the ISHR instruction.
+  public static final Op SHIFT_RIGHT_INT =
+      simple("iShr", Opcodes.ISHR, int.class, int.class, int.class)
+          .withSimplifier(Op::simplifyShift)
+          .withConstSimplifier((x, y) -> ((int) x) >> ((int) y))
+          .build();
+
+  /// An Op implemented by the IUSHR instruction.
+  public static final Op SHIFT_RIGHT_INT_UNSIGNED =
+      simple("iuShr", Opcodes.IUSHR, int.class, int.class, int.class)
+          .withSimplifier(Op::simplifyShift)
+          .withConstSimplifier((x, y) -> ((int) x) >>> ((int) y))
+          .build();
+
   /// An Op implemented by the [Integer#rotateLeft] method.
   public static final Op ROTATE_LEFT_INT =
       forMethod(Integer.class, "rotateLeft", int.class, int.class)
@@ -914,6 +1008,13 @@ public class Op {
       simple("lShr", Opcodes.LSHR, long.class, long.class, int.class)
           .withSimplifier(Op::simplifyShift)
           .withConstSimplifier((x, y) -> asLong(x) >> ((int) y))
+          .build();
+
+  /// An Op implemented by the LUSHR instruction.
+  public static final Op SHIFT_RIGHT_LONG_UNSIGNED =
+      simple("luShr", Opcodes.LUSHR, long.class, long.class, int.class)
+          .withSimplifier(Op::simplifyShift)
+          .withConstSimplifier((x, y) -> asLong(x) >>> ((int) y))
           .build();
 
   /// An Op implemented by the [Long#rotateLeft] method.
@@ -1037,13 +1138,17 @@ public class Op {
   /// An Op implemented by the BALOAD instruction, except that the result is in [0..255] rather than
   /// [-128..127].
   public static final Op UINT8_ARRAY_ELEMENT =
-      simple("uint8[]", Op::emitUint8ArrayElement, int.class, byte[].class, int.class)
+      simple(
+              "uint8[]",
+              (SimpleOpEmit) Op::emitUint8ArrayElement,
+              int.class,
+              byte[].class,
+              int.class)
           .withConstSimplifier((bytes, index) -> ((byte[]) bytes)[(int) index] & 255)
           .withInfo((cvs, infos) -> IntRange.UINT8)
           .build();
 
-  private static void emitUint8ArrayElement(Emitter emitter, Result result) {
-    result.pushArgs(emitter);
+  private static void emitUint8ArrayElement(Emitter emitter) {
     emitter.mv.visitInsn(Opcodes.BALOAD);
     emitter.pushI(255);
     emitter.mv.visitInsn(Opcodes.IAND);
@@ -1067,4 +1172,15 @@ public class Op {
   /// An Op implemented by the [Objects#equals] method.
   public static final Op EQUAL =
       forMethod(Objects.class, "equals", Object.class, Object.class).withConstSimplifier().build();
+
+  /// Returns an Op implemented by the INSTANCEOF instruction.
+  public static Op instanceOf(Class<?> type) {
+    SimpleOpEmit emit =
+        emitter ->
+            emitter.mv.visitTypeInsn(
+                Opcodes.INSTANCEOF, org.objectweb.asm.Type.getInternalName(type));
+    return simple("instanceof" + type.getSimpleName(), emit, int.class, Object.class)
+        .withConstSimplifier(x -> type.isInstance(x) ? 1 : 0)
+        .build();
+  }
 }

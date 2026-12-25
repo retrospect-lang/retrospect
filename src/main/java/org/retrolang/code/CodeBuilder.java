@@ -163,6 +163,12 @@ public class CodeBuilder {
   /// The CodeBuilder's current phase.
   private Phase phase = Phase.BUILDING;
 
+  private static final BinaryOps DEFAULT_BINARY_OPS = new BinaryOps();
+
+  public CodeBuilder() {
+    this(DEFAULT_BINARY_OPS);
+  }
+
   /// Creates a new CodeBuilder that will use the given BinaryOps to combine ValueInfos.
   public CodeBuilder(BinaryOps binaryOps) {
     this.binaryOps = binaryOps;
@@ -998,7 +1004,8 @@ public class CodeBuilder {
     int numLocals = assigner.assignJavaLocalNumbers();
     Sequencer sequencer = new Sequencer(blocks, true);
     debugInfo.blocks = printBlocks(sequencer, false);
-    logger.at(chatterLevel).log("Final blocks:\n%s", debugInfo.blocks);
+    logger.at(chatterLevel).log(
+        "Final blocks for %s.%s:\n%s", sourceFileName, methodName, debugInfo.blocks);
     Emitter emitter = new Emitter(this, returnType, numLocals, sequencer);
     try {
       return emitter.emit(methodName, sourceFileName, lookup);

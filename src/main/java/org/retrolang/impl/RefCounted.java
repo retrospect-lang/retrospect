@@ -41,7 +41,7 @@ public abstract class RefCounted {
   static final CodeValue ADD_REF_TOP_OF_STACK =
       // We use the ADD_REF_OP emitter, which assumes that its arg has been pushed on the stack,
       // but tell Op.Simple that we have no arguments.  Yes, it's a hack.
-      Op.simple("addRefTOS", RefCounted.ADD_REF_OP.opEmit, void.class).build().result();
+      Op.simple("addRefTOS", ADD_REF_OP.opEmit, void.class).build().result();
 
   static final Op IS_NOT_SHARED_OP =
       RcOp.forRcMethod(RefCounted.class, "isNotShared")

@@ -16,6 +16,7 @@
 
 package org.retrolang.code;
 
+import com.google.common.collect.ImmutableList;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.util.Arrays;
@@ -34,6 +35,20 @@ import org.retrolang.util.SmallIntMap;
 /// value to index structures like [#labels], [#exceptionHandlers], and [#needsFrame] without
 /// worrying about it changing.
 public class Emitter {
+
+  /// An ArgEmitter is used to push each of an Op's arguments on the stack, making any adjustments
+  /// necessary (such as type coercion).
+  public interface ArgEmitter {
+    /// Push the specified argument.
+    void pushArg(Emitter emitter, int index, CodeValue arg);
+
+    default void pushArgs(Emitter emitter, ImmutableList<CodeValue> args) {
+      for (int i = 0; i < args.size(); i++) {
+        pushArg(emitter, i, args.get(i));
+      }
+    }
+  }
+
   /// The CodeBuilder that is emitting this code.
   public final CodeBuilder cb;
 

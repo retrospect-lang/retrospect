@@ -254,11 +254,11 @@ class FrameClass {
       String fName = name + ".b" + i;
       int offset = i + intBase;
       OpEmit emitGet =
-          (emitter, opResult) -> Unsafe.emitGetByte(emitter, opResult.args.get(0), offset);
+          (emitter, argEmitter, args) -> Unsafe.emitGetByte(emitter, args.get(0), offset);
       getByteField.add(Op.simple(fName, emitGet, int.class, javaClass).build());
       OpEmit emitSet =
-          (emitter, opResult) ->
-              Unsafe.emitPutByte(emitter, opResult.args.get(0), offset, opResult.args.get(1));
+          (emitter, argEmitter, args) ->
+              Unsafe.emitPutByte(emitter, args.get(0), offset, args.get(1));
       setByteField.add(
           Op.simple(fName + ".set", emitSet, void.class, javaClass, int.class).build());
     }
@@ -271,11 +271,11 @@ class FrameClass {
       String fName = name + ".d" + i;
       int offset = SizeOf.DOUBLE * i + 4 + intBase;
       OpEmit emitGet =
-          (emitter, opResult) -> Unsafe.emitGetDouble(emitter, opResult.args.get(0), offset);
+          (emitter, argEmitter, args) -> Unsafe.emitGetDouble(emitter, args.get(0), offset);
       getDoubleField.add(Op.simple(fName, emitGet, double.class, javaClass).build());
       OpEmit emitSet =
-          (emitter, opResult) ->
-              Unsafe.emitPutDouble(emitter, opResult.args.get(0), offset, opResult.args.get(1));
+          (emitter, argEmitter, args) ->
+              Unsafe.emitPutDouble(emitter, args.get(0), offset, args.get(1));
       setDoubleField.add(
           Op.simple(fName + ".set", emitSet, void.class, javaClass, double.class).build());
     }

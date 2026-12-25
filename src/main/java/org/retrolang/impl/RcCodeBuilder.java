@@ -34,7 +34,6 @@ import org.retrolang.code.Block.Terminal;
 import org.retrolang.code.CodeValue.Const;
 import org.retrolang.code.Loop.BackRef;
 import org.retrolang.code.Op.OpEmit;
-import org.retrolang.code.Op.Result;
 import org.retrolang.code.TestBlock.IsEq;
 import org.retrolang.code.ValueInfo.BinaryOps;
 import org.retrolang.util.Bits;
@@ -1599,20 +1598,12 @@ public class RcCodeBuilder extends CodeBuilder {
 
   /// A custom [OpEmit] used to implement [#PUSH_AND_DROP_REF].
   private static OpEmit pushAndDropEmitter(boolean addRef) {
-    return new OpEmit() {
-      @Override
-      public void emit(Emitter emitter, Result result) {
-        throw new AssertionError();
+    return (emitter, argEmitter, args) -> {
+      argEmitter.pushArg(emitter, 0, args.get(0));
+      if (addRef) {
+        emitAddRefTopOfStack(emitter);
       }
-
-      @Override
-      public void emit(Emitter emitter, Result result, Class<?> type) {
-        result.pushArg(emitter, 0, type);
-        if (addRef) {
-          emitAddRefTopOfStack(emitter);
-        }
-        TState.DROP_REFERENCE_OP.emit(emitter, result.args.get(1), result.args.get(2));
-      }
+      TState.DROP_REFERENCE_OP.emit(emitter, args.get(1), args.get(2));
     };
   }
 
@@ -1679,11 +1670,15 @@ public class RcCodeBuilder extends CodeBuilder {
     }
 
     @Override
-    public void pushArg(Emitter emitter, int i, Class<?> type) {
-      super.pushArg(emitter, i, type);
-      if (argNeedsAddRef.test(i)) {
-        emitAddRefTopOfStack(emitter);
-      }
+    public void push(Emitter emitter, Class<?> type) {
+      Emitter.ArgEmitter argEmitter =
+          (e2, index, arg) -> {
+            op.pushArg(e2, index, arg);
+            if (argNeedsAddRef.test(index)) {
+              emitAddRefTopOfStack(emitter);
+            }
+          };
+      op.emit(emitter, argEmitter, args, type);
     }
 
     @Override

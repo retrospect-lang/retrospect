@@ -719,8 +719,8 @@ public class RcCodeBuilder extends CodeBuilder {
           needsRecursion = true;
           // If the result of an @RC.Out Op is passed as an @RC.In arg, we don't need the addRef;
           // otherwise we do
-          if (argOpResult.op instanceof RcOp rcOp && rcOp.resultIsRcOut) {
-            assert needsAddRef;
+          if (RcOp.isResultRcOut(argOpResult)) {
+            assert needsAddRef || i == opResult.op.returnsArg();
             needsAddRef = false;
           }
         } else {
@@ -1079,7 +1079,7 @@ public class RcCodeBuilder extends CodeBuilder {
         }
       } else {
         Op.Result opResult = (Op.Result) rhs;
-        if (opResult.op instanceof RcOp rcOp && rcOp.resultIsRcOut) {
+        if (RcOp.isResultRcOut(opResult)) {
           // rhs is a call to an @RC.Out op, so its result is counted
           newDeps = null;
         } else {
@@ -1120,10 +1120,16 @@ public class RcCodeBuilder extends CodeBuilder {
     /// (possibly nested) that are tracked registers, and adding either the register (if it is
     /// counted) or its dependencies to `deps`.
     private void getDependencies(BlockExtra extra, Op.Result opResult, Bits.Builder deps) {
-      // I don't think we can end up here with an op that has @RC.In or @RC.Out args;
-      // if we do we'll need to think harder.
-      Preconditions.checkState(!(opResult.op instanceof RcOp));
-      for (CodeValue arg : opResult.args) {
+      ImmutableList<CodeValue> args = opResult.args;
+      int returnsArg = opResult.op.returnsArg();
+      if (returnsArg >= 0) {
+        args = ImmutableList.of(args.get(returnsArg));
+      } else {
+        // I don't think we can end up here with an op that has @RC.In or @RC.Out args;
+        // if we do we'll need to think harder.
+        Preconditions.checkState(!(opResult.op instanceof RcOp));
+      }
+      for (CodeValue arg : args) {
         if (arg instanceof Const || !isCountable(arg.type())) {
           // skip it
         } else if (arg instanceof Register r) {

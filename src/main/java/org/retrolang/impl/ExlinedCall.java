@@ -253,8 +253,8 @@ class ExlinedCall extends Block.Split {
         Op accessOp =
             switch (numVar.encoding) {
               case UINT8 -> Op.UINT8_ARRAY_ELEMENT;
-              case INT32 -> CodeGen.INT_FROM_BYTES_OP;
-              case FLOAT64 -> CodeGen.DOUBLE_FROM_BYTES_OP;
+              case INT32 -> ArrayOps.INT_FROM_BYTES_OP;
+              case FLOAT64 -> ArrayOps.DOUBLE_FROM_BYTES_OP;
             };
         CodeValue offset = CodeValue.of(numVar.index);
         return accessOp.result(fnResultBytes, offset);

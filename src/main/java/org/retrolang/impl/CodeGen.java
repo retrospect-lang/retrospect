@@ -17,7 +17,6 @@
 package org.retrolang.impl;
 
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
-import java.lang.invoke.VarHandle.AccessMode;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -41,7 +40,6 @@ import org.retrolang.code.ValueInfo;
 import org.retrolang.impl.Err.BuiltinException;
 import org.retrolang.impl.Template.NumVar;
 import org.retrolang.impl.Template.RefVar;
-import org.retrolang.util.ArrayUtil;
 import org.retrolang.util.Bits;
 
 /// A CodeGen instance manages the process of generating one Java method corresponding to one
@@ -350,8 +348,8 @@ public class CodeGen {
         setter =
             switch (nv.encoding) {
               case UINT8 -> Op.SET_UINT8_ARRAY_ELEMENT;
-              case INT32 -> SET_BYTES_FROM_INT_OP;
-              case FLOAT64 -> SET_BYTES_FROM_DOUBLE_OP;
+              case INT32 -> ArrayOps.SET_BYTES_FROM_INT_OP;
+              case FLOAT64 -> ArrayOps.SET_BYTES_FROM_DOUBLE_OP;
             };
         resultsArray = fnResultBytes;
         position = nv.index;
@@ -1279,29 +1277,4 @@ public class CodeGen {
           }
         }
       };
-
-  static final Op INT_FROM_BYTES_OP =
-      Op.forMethodHandle("int[]", ArrayUtil.BYTES_AS_INTS.toMethodHandle(AccessMode.GET)).build();
-
-  static final Op SET_BYTES_FROM_INT_OP =
-      Op.forMethodHandle("setInt[]", ArrayUtil.BYTES_AS_INTS.toMethodHandle(AccessMode.SET))
-          .build();
-
-  static final Op DOUBLE_FROM_BYTES_OP =
-      Op.forMethodHandle("double[]", ArrayUtil.BYTES_AS_DOUBLES.toMethodHandle(AccessMode.GET))
-          .build();
-
-  static final Op SET_BYTES_FROM_DOUBLE_OP =
-      Op.forMethodHandle("setDouble[]", ArrayUtil.BYTES_AS_DOUBLES.toMethodHandle(AccessMode.SET))
-          .build();
-
-  static final Op BYTES_FILL_B =
-      Op.forMethod(ArrayUtil.class, "bytesFillB", byte[].class, int.class, int.class, int.class)
-          .build();
-  static final Op BYTES_FILL_I =
-      Op.forMethod(ArrayUtil.class, "bytesFillI", byte[].class, int.class, int.class, int.class)
-          .build();
-  static final Op BYTES_FILL_D =
-      Op.forMethod(ArrayUtil.class, "bytesFillD", byte[].class, int.class, int.class, double.class)
-          .build();
 }

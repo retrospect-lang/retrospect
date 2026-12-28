@@ -729,7 +729,7 @@ class BuiltinSupport {
       } else if (op.argTypes.get(i) == Value.class) {
         arg = StoreEmitter.toCodeValue(codeGen, RValue.toTemplate(v));
         if (arg instanceof Op.Result argResult
-            && RcOp.isResultRcOut(argResult.op)
+            && RcOp.isResultRcOut(argResult)
             && !RcOp.isArgRcIn(op).test(i)) {
           // Passing an @RC.Out Op.Result as a non-@RC.In arg isn't supported, so we need to put it
           // into a register (enabling RcCodeBuilder to add the drop after `op` returns).

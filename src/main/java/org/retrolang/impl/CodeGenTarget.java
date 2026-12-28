@@ -616,8 +616,8 @@ class CodeGenTarget {
       Op accessOp =
           switch (nv.encoding) {
             case UINT8 -> Op.UINT8_ARRAY_ELEMENT;
-            case INT32 -> CodeGen.INT_FROM_BYTES_OP;
-            case FLOAT64 -> CodeGen.DOUBLE_FROM_BYTES_OP;
+            case INT32 -> ArrayOps.INT_FROM_BYTES_OP;
+            case FLOAT64 -> ArrayOps.DOUBLE_FROM_BYTES_OP;
           };
       CodeValue offset = CodeValue.of(nv.index);
       new SetBlock(temp, accessOp.result(fnResultBytes, offset)).addTo(codeGen.cb);

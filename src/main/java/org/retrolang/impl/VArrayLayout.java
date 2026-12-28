@@ -1095,9 +1095,9 @@ public class VArrayLayout extends FrameLayout {
             if (t instanceof NumVar nv) {
               op =
                   switch (nv.encoding) {
-                    case UINT8 -> CodeGen.BYTES_FILL_B;
-                    case INT32 -> CodeGen.BYTES_FILL_I;
-                    case FLOAT64 -> CodeGen.BYTES_FILL_D;
+                    case UINT8 -> ArrayOps.BYTES_FILL_B;
+                    case INT32 -> ArrayOps.BYTES_FILL_I;
+                    case FLOAT64 -> ArrayOps.BYTES_FILL_D;
                     default -> throw new AssertionError();
                   };
             } else {
@@ -1119,10 +1119,10 @@ public class VArrayLayout extends FrameLayout {
       return switch (nv.encoding) {
         case UINT8 -> Op.UINT8_ARRAY_ELEMENT.result(elementArray, pos);
         case INT32 ->
-            CodeGen.INT_FROM_BYTES_OP.result(
+            ArrayOps.INT_FROM_BYTES_OP.result(
                 elementArray, Op.SHIFT_LEFT_INT.result(pos, CodeValue.TWO));
         case FLOAT64 ->
-            CodeGen.DOUBLE_FROM_BYTES_OP.result(
+            ArrayOps.DOUBLE_FROM_BYTES_OP.result(
                 elementArray, Op.SHIFT_LEFT_INT.result(pos, CodeValue.THREE));
       };
     } else {
@@ -1150,11 +1150,11 @@ public class VArrayLayout extends FrameLayout {
         op = Op.SET_UINT8_ARRAY_ELEMENT;
       }
       case INT32 -> {
-        op = CodeGen.SET_BYTES_FROM_INT_OP;
+        op = ArrayOps.SET_BYTES_FROM_INT_OP;
         pos = Op.SHIFT_LEFT_INT.result(pos, CodeValue.TWO);
       }
       case FLOAT64 -> {
-        op = CodeGen.SET_BYTES_FROM_DOUBLE_OP;
+        op = ArrayOps.SET_BYTES_FROM_DOUBLE_OP;
         pos = Op.SHIFT_LEFT_INT.result(pos, CodeValue.THREE);
       }
       default -> throw new AssertionError();

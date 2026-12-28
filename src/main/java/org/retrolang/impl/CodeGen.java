@@ -853,7 +853,9 @@ public class CodeGen {
       Register r = cb.newRegister(Object.class);
       emitSet(r, array);
       FutureBlock parentNotShared = new FutureBlock();
-      Condition.isSharedTest(parent).setBranch(false, parentNotShared).addTo(cb);
+      new TestBlock.IsNonZero(RefCounted.IS_NOT_SHARED_OP.result(parent))
+          .setBranch(true, parentNotShared)
+          .addTo(cb);
       emitSet(r, CodeValue.NULL);
       cb.mergeNext(parentNotShared);
       array = r;
@@ -1188,8 +1190,7 @@ public class CodeGen {
     } else if (canTestEq(v1) || canTestEq(v2)) {
       new TestBlock.IsEq(OpCodeType.OBJ, v1, v2).setBranch(!nextIfTrue, elseBranch).addTo(cb);
     } else {
-      // This tests whether the result of equals() is false, so we invert the sense of nextIsTrue
-      TestBlock.isFalse(Op.EQUAL.result(v1, v2)).setBranch(nextIfTrue, elseBranch).addTo(cb);
+      new TestBlock.IsNonZero(Op.EQUAL.result(v1, v2)).setBranch(!nextIfTrue, elseBranch).addTo(cb);
     }
   }
 

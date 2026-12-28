@@ -594,7 +594,9 @@ public class VArrayLayout extends FrameLayout {
       Register copy = cb.newRegister(int.class);
       {
         FutureBlock needCopy = new FutureBlock();
-        Condition.isSharedTest(frame).setBranch(true, needCopy).addTo(cb);
+        new TestBlock.IsNonZero(RefCounted.IS_NOT_SHARED_OP.result(frame))
+            .setBranch(false, needCopy)
+            .addTo(cb);
         new SetBlock(result, frame).addTo(cb);
         new SetBlock(copy, CodeValue.ZERO).addTo(cb);
         FutureBlock done = cb.swapNext(needCopy);
@@ -645,8 +647,7 @@ public class VArrayLayout extends FrameLayout {
       }
       {
         FutureBlock done = new FutureBlock();
-        // if copy==0 is false, i.e. if copy
-        new TestBlock.IsEq(OpCodeType.INT, copy, CodeValue.ZERO).setBranch(true, done).addTo(cb);
+        new TestBlock.IsNonZero(copy).setBranch(false, done).addTo(cb);
         TState.DROP_REFERENCE_OP.block(tstate, frame).addTo(cb);
         cb.mergeNext(done);
       }

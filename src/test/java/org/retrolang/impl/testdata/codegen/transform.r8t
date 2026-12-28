@@ -13,13 +13,13 @@ function transform(nums, tag) {
 transform_x0([d1, i2], ⸨False; x3:String⸩):
   1: CodeGenTarget.incrementCallCount(target:transform_x0);
   2: D5 ← Math.sqrt(D1);
-  3: test Double.isNaN(D5) == 0; F:→ 17
+  3: test Double.isNaN(D5) != 0; T:→ 17
   4: D5 ← Math.log10(D5);
-  5: test Double.isNaN(D5) == 0; F:→ 17
+  5: test Double.isNaN(D5) != 0; T:→ 17
   6: D7 ← Math.sqrt(I3);
-  7: test Double.isNaN(D7) == 0; F:→ 17
+  7: test Double.isNaN(D7) != 0; T:→ 17
   8: D7 ← Math.log10(D7);
-  9: test Double.isNaN(D7) == 0; F:→ 17
+  9: test Double.isNaN(D7) != 0; T:→ 17
  10: TState.setResultTemplates(X0, [[d0, d8, ⸨False; x0:String⸩]]);
  11: X1 ← TState.fnResults(X0, 1);
  12: X2 ← TState.fnResultBytes(X0, 16);

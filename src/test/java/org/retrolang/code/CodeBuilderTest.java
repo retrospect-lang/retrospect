@@ -574,9 +574,7 @@ public class CodeBuilderTest {
     Loop outerLoop = cb.startLoop(isInitialized, max, count, j);
     cb.setNextSrc("if isInitialized == 0 {");
     FutureBlock done1 = new FutureBlock();
-    new TestBlock.IsEq(OpCodeType.INT, isInitialized, CodeValue.ZERO)
-        .setBranch(false, done1)
-        .addTo(cb);
+    new TestBlock.IsNonZero(isInitialized).setBranch(true, done1).addTo(cb);
     cb.setNextSrc("max = -1");
     new SetBlock(max, CodeValue.NEGATIVE_ONE).addTo(cb);
     cb.setNextSrc("i = 0");

@@ -152,9 +152,9 @@ simulate_x0(x1:*[]@xxxx, i2):
   49: D45 ← dSub(D33, D17);
   50: D41 ← dAdd(dAdd(dMul(D41, D41), dMul(D43, D43)), dMul(D45, D45));
   51: D43 ← Math.sqrt(D41);
-  52: test Double.isNaN(D43) == 0; F:→ 130
+  52: test Double.isNaN(D43) != 0; T:→ 130
   53: D41 ← dDiv(0.01, dMul(D41, D43));
-  54: test Double.isNaN(D41) == 0; F:→ 130
+  54: test Double.isNaN(D41) != 0; T:→ 130
   55: D43 ← dMul(D27, D41);
   56: D19 ← dAdd(D19, dMul(dSub(D29, D13), D43));
   57: D21 ← dAdd(D21, dMul(dSub(D31, D15), D43));
@@ -299,9 +299,9 @@ energy_x1(x1:*[]@xxxx):
  39: D30 ← dSub(D11, double[](Frame1i8x.x2(X1), iShl(I27, 3)));
  40: D32 ← dSub(D13, double[](Frame1i8x.x3(X1), iShl(I27, 3)));
  41: D28 ← Math.sqrt(dAdd(dAdd(dMul(D28, D28), dMul(D30, D30)), dMul(D32, D32)));
- 42: test Double.isNaN(D28) == 0; F:→ 53
+ 42: test Double.isNaN(D28) != 0; T:→ 53
  43: D27 ← dDiv(dMul(D7, double[](Frame1i8x.x0(X1), iShl(I27, 3))), D28);
- 44: test Double.isNaN(D27) == 0; F:→ 53
+ 44: test Double.isNaN(D27) != 0; T:→ 53
  45: D2 ← dAdd(D2, D27);
  46: I4 ← I25; → 30
 -47: D2 ← dAdd(D22, dNeg(D2));

@@ -24,8 +24,6 @@ import java.lang.annotation.Target;
 import java.lang.invoke.MethodHandle;
 import java.util.Arrays;
 import java.util.Map;
-import org.retrolang.code.CodeBuilder;
-import org.retrolang.code.CodeValue;
 import org.retrolang.code.FutureBlock;
 import org.retrolang.code.Op;
 import org.retrolang.code.Register;
@@ -178,9 +176,7 @@ public abstract class BuiltinMethod {
           @Override
           public void addTest(CodeGen codeGen, FutureBlock elseBranch) {
             Register r = BuiltinSupport.emitCall(op, argStart, codeGen, args);
-            new TestBlock.IsEq(CodeBuilder.OpCodeType.INT, r, CodeValue.ZERO)
-                .setBranch(true, elseBranch)
-                .addTo(codeGen.cb);
+            new TestBlock.IsNonZero(r).setBranch(false, elseBranch).addTo(codeGen.cb);
           }
         };
       }

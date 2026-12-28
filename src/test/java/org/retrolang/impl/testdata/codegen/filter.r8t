@@ -11,19 +11,19 @@ function filtered(nums) {
 filtered_x0([d1, d2, d3]):
   1: CodeGenTarget.incrementCallCount(target:filtered_x0);
   2: D7 ← Math.sqrt(D1);
-  3: test Double.isNaN(D7) == 0; F:→ 29
+  3: test Double.isNaN(D7) != 0; T:→ 29
   4: test D7 < 1; F:→ 6
   5: I9 ← 0; → 8
 - 6: D7 ← 0;
   7: I9 ← 1;
 - 8: D10 ← Math.sqrt(D3);
-  9: test Double.isNaN(D10) == 0; F:→ 29
+  9: test Double.isNaN(D10) != 0; T:→ 29
  10: test D10 < 1; F:→ 12
  11: I12 ← 0; → 14
 -12: D10 ← 0;
  13: I12 ← 1;
 -14: D13 ← Math.sqrt(D5);
- 15: test Double.isNaN(D13) == 0; F:→ 29
+ 15: test Double.isNaN(D13) != 0; T:→ 29
  16: test D13 < 1; F:→ 18
  17: I1 ← 0; → 20
 -18: D13 ← 0;

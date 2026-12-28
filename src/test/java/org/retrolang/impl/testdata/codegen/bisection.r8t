@@ -61,7 +61,7 @@ findRoot_x0(i1⸨0:lambda@1:9; 1:lambda@5:22⸩, d2, d3, 1.0E-6):
  14: test D8 < 0; F:→ 27
  15: D6 ← D4;
 =16: D4 ← dDiv(dAdd(D6, D2), 2);
- 17: test Double.isNaN(D4) == 0; F:→ 37
+ 17: test Double.isNaN(D4) != 0; T:→ 37
  18: test D4 == D6; T:→ 29
  19: test D4 == D2; T:→ 37
  20: test I1 1 (< 2); F:→ 22

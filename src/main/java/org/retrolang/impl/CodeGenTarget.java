@@ -27,7 +27,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import org.retrolang.code.CodeBuilder;
 import org.retrolang.code.CodeValue;
 import org.retrolang.code.FutureBlock;
 import org.retrolang.code.Op;
@@ -492,10 +491,7 @@ class CodeGenTarget {
 
     // If the wrapped code started unwinding, just return and let our caller handle it.
     CodeValue unwindStarted = TState.UNWIND_STARTED_OP.result(codeGen.tstateRegister());
-    // non-zero => unwindStarted() returned true
-    new TestBlock.IsEq(CodeBuilder.OpCodeType.INT, unwindStarted, CodeValue.ZERO)
-        .setBranch(false, exit)
-        .addTo(codeGen.cb);
+    new TestBlock.IsNonZero(unwindStarted).setBranch(true, exit).addTo(codeGen.cb);
 
     // Transforming results is a little trickier that transforming args; we have to load them into
     // registers and then store them back into the tstate.

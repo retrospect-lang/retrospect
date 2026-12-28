@@ -16,9 +16,7 @@
 
 package org.retrolang.impl;
 
-import java.util.function.Function;
 import java.util.function.Supplier;
-import org.retrolang.code.CodeBuilder;
 import org.retrolang.code.CodeBuilder.OpCodeType;
 import org.retrolang.code.CodeValue;
 import org.retrolang.code.FutureBlock;
@@ -295,20 +293,6 @@ public abstract class Condition {
     return intEq(v, CodeValue.ZERO).not();
   }
 
-  /// Returns a Condition that is true if the CodeValue returned by `supplier` (which must be of
-  /// type int) is not zero (or is true, if it represents a boolean).
-  public static Condition isNonZero(Function<CodeGen, CodeValue> supplier) {
-    return new Condition() {
-      @Override
-      public void addTest(CodeGen codeGen, FutureBlock elseBranch) {
-        CodeValue v = supplier.apply(codeGen);
-        new IsEq(CodeBuilder.OpCodeType.INT, v, CodeValue.ZERO)
-            .setBranch(true, elseBranch)
-            .addTo(codeGen.cb);
-      }
-    };
-  }
-
   /// Returns a Condition that is true if `v1` is less than `v2`; both must be of type int.
   public static Condition intLessThan(CodeValue v1, CodeValue v2) {
     if ((v1 instanceof CodeValue.Const) && (v2 instanceof CodeValue.Const)) {
@@ -354,7 +338,7 @@ public abstract class Condition {
       assert type == int.class || type == long.class;
       return FALSE;
     }
-    return fromTestInverted(() -> TestBlock.isFalse(op.result(v)));
+    return fromTest(() -> new TestBlock.IsNonZero(op.result(v)));
   }
 
   /// Returns a Condition that is true if `v` is null.
@@ -597,15 +581,11 @@ public abstract class Condition {
     }
   }
 
-  static TestBlock isSharedTest(CodeValue v) {
-    return new IsEq(OpCodeType.INT, RefCounted.IS_NOT_SHARED_OP.result(v), CodeValue.ZERO);
-  }
-
   /// Returns a Condition that is true if [RefCounted#isNotShared(Object)] returns true for `v`.
   public static Condition isNotShared(Value v) {
     if (v instanceof RValue) {
       Register r = TState.get().codeGen().register(v);
-      return fromTestInverted(() -> isSharedTest(r));
+      return fromTest(() -> new TestBlock.IsNonZero(RefCounted.IS_NOT_SHARED_OP.result(r)));
     }
     return Condition.of(RefCounted.isNotShared(v));
   }

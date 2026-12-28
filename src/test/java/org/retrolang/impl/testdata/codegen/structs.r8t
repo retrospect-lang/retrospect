@@ -22,7 +22,7 @@ test_x0({x: i1, y: i2}, {x: i3, y: i4⸨0:i5; 1:x6:String⸩, z: i7⸨0:i8; 1:x9
   6: I11 ← I3;
 - 7: test I2 == 0; T:→ 10
   8: test I4 == 1; F:→ 12
-  9: test Objects.equals(X6, "wat") == 0; T:→ 24, F:→ 13
+  9: test Objects.equals(X6, "wat") != 0; T:→ 13, F:→ 24
 -10: dropRef{X6, X9};
  11: I1 ← 1; → 18
 -12: test I4 == 0; T:→ 15

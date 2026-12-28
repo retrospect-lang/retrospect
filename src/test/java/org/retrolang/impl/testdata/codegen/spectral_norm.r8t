@@ -116,9 +116,9 @@ spectral_x0(i1):
   72: D3 ← dAdd(D3, dMul(double[](Frame1i2x.x0(X5), iShl(I7, 3)), double[](Frame1i2x.x0(X5), iShl(iSub(I10, 1), 3))));
   73: I1 ← I7; → 67
 - 74: D10 ← dDiv(D8, D3);
-  75: test Double.isNaN(D10) == 0; F:→ 83
+  75: test Double.isNaN(D10) != 0; T:→ 83
   76: D10 ← Math.sqrt(D10);
-  77: test Double.isNaN(D10) == 0; F:→ 83
+  77: test Double.isNaN(D10) != 0; T:→ 83
   78: dropRef{X5};
   79: TState.setResultTemplates(X0, [d0]);
   80: setDouble[](TState.fnResultBytes(X0, 8), 0, D10);
@@ -180,12 +180,12 @@ multiply_A_x1(x1:*[]@xxxx):
  23: I14 ← Math.subtractExact(I14, 1); ArithmeticException:→ 42
  24: I14 ← Math.multiplyExact(I15, I14); ArithmeticException:→ 42
  25: D14 ← dDiv(I14, 2);
- 26: test Double.isNaN(D14) == 0; F:→ 42
+ 26: test Double.isNaN(D14) != 0; T:→ 42
  27: I16 ← d2i(D14);
  28: test D14 == I16; F:→ 42
  29: I14 ← Math.addExact(I16, I3); ArithmeticException:→ 42
  30: D12 ← dDiv(D12, I14);
- 31: test Double.isNaN(D12) == 0; F:→ 42
+ 31: test Double.isNaN(D12) != 0; T:→ 42
  32: D8 ← dAdd(D8, D12);
  33: I10 ← I11; → 15
 -34: test I3 < 1; T:→ 42
@@ -244,12 +244,12 @@ multiply_At_x2(x1:*[]@xxxx):
  23: I16 ← Math.subtractExact(I16, 1); ArithmeticException:→ 42
  24: I15 ← Math.multiplyExact(I15, I16); ArithmeticException:→ 42
  25: D15 ← dDiv(I15, 2);
- 26: test Double.isNaN(D15) == 0; F:→ 42
+ 26: test Double.isNaN(D15) != 0; T:→ 42
  27: I17 ← d2i(D15);
  28: test D15 == I17; F:→ 42
  29: I14 ← Math.addExact(I17, I14); ArithmeticException:→ 42
  30: D12 ← dDiv(D12, I14);
- 31: test Double.isNaN(D12) == 0; F:→ 42
+ 31: test Double.isNaN(D12) != 0; T:→ 42
  32: D8 ← dAdd(D8, D12);
  33: I10 ← I11; → 15
 -34: test I3 < 1; T:→ 42

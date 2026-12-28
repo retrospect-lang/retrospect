@@ -100,7 +100,7 @@ cgtest_x0(i1):
    3: I4 ← Math.multiplyExact(4, I1); ArithmeticException:→ 284
    4: I3 ← Math.multiplyExact(I1, I1); ArithmeticException:→ 284
    5: D5 ← dDiv(I3, 100);
-   6: test Double.isNaN(D5) == 0; F:→ 284
+   6: test Double.isNaN(D5) != 0; T:→ 284
    7: test I1 < 0; T:→ 284
    8: test I1 == 0; T:→ 284
    9: D7 ← dMul(I1, 0.3);
@@ -389,11 +389,11 @@ at_x1(lambda@47:40⸨xy=[d1, d2]⸩, lambda@37:11⸨xc=d3, yc=d4, scale=d5⸩):
   2: D11 ← dSub(D3, D7);
   3: D13 ← dSub(D1, D5);
   4: D11 ← dDiv(dAdd(dMul(D11, D11), dMul(D13, D13)), D9);
-  5: test Double.isNaN(D11) == 0; F:→ 13
+  5: test Double.isNaN(D11) != 0; T:→ 13
   6: D11 ← Math.log(dSub(dAdd(D11, 7), 6));
-  7: test Double.isNaN(D11) == 0; F:→ 13
+  7: test Double.isNaN(D11) != 0; T:→ 13
   8: D11 ← dDiv(1, dAdd(D11, 1));
-  9: test Double.isNaN(D11) == 0; F:→ 13
+  9: test Double.isNaN(D11) != 0; T:→ 13
  10: TState.setResultTemplates(X0, [d0]);
  11: setDouble[](TState.fnResultBytes(X0, 8), 0, D11);
  12: return

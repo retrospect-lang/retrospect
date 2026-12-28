@@ -7,7 +7,7 @@ function isNegative(x) = sqrt(x) is None ? "yes" : "no"
 ---
 isNegative_x0(i1):
  1: CodeGenTarget.incrementCallCount(target:isNegative_x0);
- 2: test Double.isNaN(Math.sqrt(I1)) == 0; T:→ 4
+ 2: test Double.isNaN(Math.sqrt(I1)) != 0; F:→ 4
  3: X1 ← "yes"; → 5
 -4: X1 ← "no";
 -5: TState.setResultTemplates(X0, [x0:String]);

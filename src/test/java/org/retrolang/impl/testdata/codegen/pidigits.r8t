@@ -946,7 +946,7 @@ compose_x2({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
   30: X9 ← TState.fillStackEntry(X0, X10, X14, ⟨{q: BigInt({mag: x0:*[]@xxxx, signum: 1}), r: BigInt({mag: x0:*[]@xxxx, signum: i0}), s: BigInt({mag: [], signum: 0}), t: BigInt({mag: x0:*[]@xxxx, signum: 1})}⟩, mMemo_x@xxxx, X9);
 - 31: [BigInt({mag: x0:*[]@xxxx, signum: i0})] ← multiply_x3(X0, [], 0, addRef(X5), 1); X10 ← stackRest; unwind:→ 107
   32: X14 ← TState.fnResult(X0, 0);
-  33: test Objects.equals(X14, []) == 0; T:→ 106
+  33: test Objects.equals(X14, []) != 0; F:→ 106
   34: dropRef{X14};
   35: test int[](TState.fnResultBytes(X0, 0), 0) == 0; F:→ 107
   36: TState.clearResults(X0);
@@ -955,7 +955,7 @@ compose_x2({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
   39: X9 ← TState.fillStackEntry(X0, X10, X14, ⟨{q: BigInt({mag: x0:*[]@xxxx, signum: 1}), r: BigInt({mag: x0:*[]@xxxx, signum: i0}), s: BigInt({mag: [], signum: 0}), t: BigInt({mag: x0:*[]@xxxx, signum: 1})}⟩, mMemo_x@xxxx, X9);
 - 40: [BigInt({mag: x0:*[]@xxxx, signum: i0})] ← multiply_x3(X0, addRef(X4), 1, [], 0); X10 ← stackRest; unwind:→ 104
   41: X14 ← TState.fnResult(X0, 0);
-  42: test Objects.equals(X14, []) == 0; T:→ 103
+  42: test Objects.equals(X14, []) != 0; F:→ 103
   43: dropRef{X14};
   44: test int[](TState.fnResultBytes(X0, 0), 0) == 0; F:→ 104
   45: TState.clearResults(X0);
@@ -964,7 +964,7 @@ compose_x2({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
   48: X9 ← TState.fillStackEntry(X0, X10, X14, ⟨{q: BigInt({mag: x0:*[]@xxxx, signum: 1}), r: BigInt({mag: x0:*[]@xxxx, signum: i0}), s: BigInt({mag: [], signum: 0}), t: BigInt({mag: x0:*[]@xxxx, signum: 1})}⟩, mMemo_x@xxxx, X9);
 - 49: [BigInt({mag: x0:*[]@xxxx, signum: i0})] ← add_x4(X0, [], 0, [], 0); X10 ← stackRest; unwind:→ 101
   50: X14 ← TState.fnResult(X0, 0);
-  51: test Objects.equals(X14, []) == 0; T:→ 100
+  51: test Objects.equals(X14, []) != 0; F:→ 100
   52: dropRef{X14};
   53: test int[](TState.fnResultBytes(X0, 0), 0) == 0; F:→ 101
   54: TState.clearResults(X0);
@@ -973,7 +973,7 @@ compose_x2({q: BigInt({mag: x1:*[]@xxxx, signum: 1}), r: BigInt({mag: x2:*[]@xxx
   57: X9 ← TState.fillStackEntry(X0, X10, X14, ⟨{q: BigInt({mag: x0:*[]@xxxx, signum: 1}), r: BigInt({mag: x0:*[]@xxxx, signum: i0}), s: BigInt({mag: [], signum: 0}), t: BigInt({mag: x0:*[]@xxxx, signum: 1})}⟩, mMemo_x@xxxx, X9);
 - 58: [BigInt({mag: x0:*[]@xxxx, signum: i0})] ← multiply_x3(X0, [], 0, addRef(X6), I7); X10 ← stackRest; unwind:→ 98
   59: X14 ← TState.fnResult(X0, 0);
-  60: test Objects.equals(X14, []) == 0; T:→ 97
+  60: test Objects.equals(X14, []) != 0; F:→ 97
   61: dropRef{X14};
   62: test int[](TState.fnResultBytes(X0, 0), 0) == 0; F:→ 98
   63: TState.clearResults(X0);

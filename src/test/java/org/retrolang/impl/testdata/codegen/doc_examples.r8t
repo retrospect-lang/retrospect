@@ -22,7 +22,7 @@ norm_x0(x1:*[]@xxxx):
  11: I2 ← I6;
  12: I3 ← I5; → 6
 -13: D5 ← Math.sqrt(I2);
- 14: test Double.isNaN(D5) == 0; F:→ 19
+ 14: test Double.isNaN(D5) != 0; T:→ 19
  15: dropRef{X1};
  16: TState.setResultTemplates(X0, [d0]);
  17: setDouble[](TState.fnResultBytes(X0, 8), 0, D5);

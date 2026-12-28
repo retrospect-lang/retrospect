@@ -28,7 +28,7 @@ aoc1_x0(x1:String):
 = 5: test I4 == StringValue.length(X1); T:→ 31
   6: I5 ← StringValue.codePoint(X1, I4);
   7: test I5 < 0; T:→ 36
-  8: test StringValue.containsCodePoint("LR", I5) == 0; T:→ 36
+  8: test StringValue.containsCodePoint("LR", I5) != 0; F:→ 36
   9: I5 ← iAdd(I4, 1);
  10: X6 ← StringValue.substring(X0, X1, I4, I5);
  11: test X6 == null; T:→ 36
@@ -39,7 +39,7 @@ aoc1_x0(x1:String):
  16: test I8 < 0; T:→ 19
  17: test I8 == 10; F:→ 35
  18: I7 ← iAdd(I7, 1);
--19: test Objects.equals(X6, "L") == 0; T:→ 22
+-19: test Objects.equals(X6, "L") != 0; F:→ 22
  20: dropRef{X6};
  21: I5 ← Math.negateExact(I5); → 23, ArithmeticException:→ 36
 -22: dropRef{X6};

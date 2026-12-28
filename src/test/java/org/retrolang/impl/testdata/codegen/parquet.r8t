@@ -49,10 +49,10 @@ countBigTips_x0(x1:PQCollection, i2):
 -24: I9 ← I1;
  25: X8 ← X6;
  26: X7 ← X4;
--27: test Objects.equals({Airport_fee: NotRead, DOLocationID: NotRead, PULocationID: NotRead, RatecodeID: NotRead, VendorID: NotRead, cbd_congestion_fee: NotRead, congestion_surcharge: NotRead, extra: NotRead, fare_amount: NotRead, improvement_surcharge: NotRead, mta_tax: NotRead, passenger_count: NotRead, payment_type: NotRead, store_and_fwd_flag: NotRead, tip_amount: double?(1) tip_amount, tolls_amount: NotRead, total_amount: NotRead, tpep_dropoff_datetime: NotRead, tpep_pickup_datetime: NotRead, trip_distance: NotRead}, Batch.row(X8)) == 0; T:→ 52
+-27: test Objects.equals({Airport_fee: NotRead, DOLocationID: NotRead, PULocationID: NotRead, RatecodeID: NotRead, VendorID: NotRead, cbd_congestion_fee: NotRead, congestion_surcharge: NotRead, extra: NotRead, fare_amount: NotRead, improvement_surcharge: NotRead, mta_tax: NotRead, passenger_count: NotRead, payment_type: NotRead, store_and_fwd_flag: NotRead, tip_amount: double?(1) tip_amount, tolls_amount: NotRead, total_amount: NotRead, tpep_dropoff_datetime: NotRead, tpep_pickup_datetime: NotRead, trip_distance: NotRead}, Batch.row(X8)) != 0; F:→ 52
  28: test Batch.isNull(X8, 0, I9) == 0; F:→ 52
  29: D10 ← Batch.getDouble(X8, 1, I9);
- 30: test Double.isNaN(D10) == 0; F:→ 52
+ 30: test Double.isNaN(D10) != 0; T:→ 52
  31: I9 ← iAdd(I9, 1);
  32: test 10 < D10; F:→ 34
  33: I10 ← Math.addExact(I5, 1); → 35, ArithmeticException:→ 52

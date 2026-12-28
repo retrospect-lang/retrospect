@@ -54,12 +54,6 @@ public abstract class TestBlock extends Block.Split {
     return this;
   }
 
-  /// Returns a TestBlock that checks if the given CodeValue is zero (intended for use with Java
-  /// booleans, where a zero value means false).
-  public static TestBlock isFalse(CodeValue cv) {
-    return new IsEq(OpCodeType.INT, CodeValue.ZERO, cv);
-  }
-
   @Override
   public int numInputs() {
     return (value2 == null) ? 1 : 2;
@@ -487,6 +481,49 @@ public abstract class TestBlock extends Block.Split {
     @Override
     public String toString(CodeBuilder.PrintOptions options) {
       return String.format("test %s == %s", value1.toString(options), value2.toString(options));
+    }
+  }
+
+  /// A TestBlock that does the equivalent of a Java int != 0 comparison. An IsEq block would work
+  /// just as well except that the calls to [#setBranch] would have to be inverted, which is
+  /// confusing.
+  public static class IsNonZero extends TestBlock {
+    /// Creates an IsEq block comparing the given values after casting them to the given type.
+    public IsNonZero(CodeValue value) {
+      super(value, null);
+      Preconditions.checkArgument(OpCodeType.isStoredAsInt(value.type()));
+    }
+
+    @Override
+    protected @Nullable Boolean test(ValueInfo info, ValueInfo info2) {
+      if (info instanceof Const c) {
+        return c.iValue() != 0;
+      } else if (!info.containsValue(0)) {
+        return true;
+      }
+      return null;
+    }
+
+    @Override
+    protected void updateInfos(ValueInfo info, ValueInfo info2) {
+      if (value1 instanceof Register r) {
+        ValueInfo ifTrue = info.removeConst(CodeValue.ZERO);
+        if (ifTrue != info) {
+          next.info.updateInfo(r, ifTrue);
+        }
+        alternate.info.updateInfo(r, CodeValue.ZERO);
+      }
+    }
+
+    @Override
+    public ConditionalBranch emitTest(Emitter emitter) {
+      value1.push(emitter, int.class);
+      return ConditionalBranch.IFNE;
+    }
+
+    @Override
+    public String toString(CodeBuilder.PrintOptions options) {
+      return String.format("test %s != 0", value1.toString(options));
     }
   }
 

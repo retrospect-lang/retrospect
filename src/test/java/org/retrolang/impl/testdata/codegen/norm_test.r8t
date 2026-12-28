@@ -30,7 +30,7 @@ normTest_x0(i1):
  10: I2 ← I5;
  11: I3 ← I4; → 5
 -12: D4 ← Math.sqrt(I2);
- 13: test Double.isNaN(D4) == 0; F:→ 63
+ 13: test Double.isNaN(D4) != 0; T:→ 63
  14: I6 ← Math.addExact(Math.subtractExact(I1, -5), 1); ArithmeticException:→ 63
  15: test I6 < 0; T:→ 63
  16: test I6 == 0; T:→ 63
@@ -56,11 +56,11 @@ normTest_x0(i1):
  36: I3 ← I9;
  37: I6 ← I8; → 31
 -38: D8 ← Math.sqrt(I3);
- 39: test Double.isNaN(D8) == 0; F:→ 51
+ 39: test Double.isNaN(D8) != 0; T:→ 51
  40: D10 ← dDiv(I1, 10);
- 41: test Double.isNaN(D10) == 0; F:→ 51
+ 41: test Double.isNaN(D10) != 0; T:→ 51
  42: D10 ← Math.sqrt(dAdd(dMul(D10, D10), 0.16000000000000003));
- 43: test Double.isNaN(D10) == 0; F:→ 51
+ 43: test Double.isNaN(D10) != 0; T:→ 51
  44: dropRef{X2};
  45: TState.setResultTemplates(X0, [[d0, d8, d16]]);
  46: X1 ← TState.fnResultBytes(X0, 24);

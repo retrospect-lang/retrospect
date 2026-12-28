@@ -50,7 +50,7 @@ public record SetMemoExtension(ImmutableSet<Object> objs) implements MethodMemo.
       T asT = klass.cast(obj);
       FutureBlock next = new FutureBlock();
       CodeValue isEquivalent = Op.EQUAL.result(CodeValue.of(asT), element);
-      TestBlock.isFalse(isEquivalent).setBranch(true, next).addTo(codeGen.cb);
+      new TestBlock.IsNonZero(isEquivalent).setBranch(false, next).addTo(codeGen.cb);
       consumer.accept(asT);
       codeGen.cb.branchTo(done);
       codeGen.cb.setNext(next);

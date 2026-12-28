@@ -478,7 +478,7 @@ solve_x0(x1:*[]@xxxx, x2:String):
   81: I26 ← int[](Frame1i2x.x0(X21), iShl(I25, 2));
   82: I27 ← Math.addExact(I26, 1); ArithmeticException:→ 350
   83: setInt[](Frame1i2x.x0(X21), iShl(I25, 2), I27);
-  84: test Objects.equals(X16, X20) == 0; T:→ 88
+  84: test Objects.equals(X16, X20) != 0; F:→ 88
   85: I27 ← Math.addExact(I23, 1); ArithmeticException:→ 350
   86: test I27 == 1; F:→ 350
   87: I23 ← 1;
@@ -582,7 +582,7 @@ solve_x0(x1:*[]@xxxx, x2:String):
  185: clear*[]b0⸨0:b1; 1:x0:String⸩@xxxx(X0, X8, I6, iAdd(I6, 1));
  186: setUint8[](Frame1i4x.x0(X8), I6, 1);
  187: setObject[](Frame1i4x.x2(X8), I6, addRef(X10));
- 188: test Objects.equals(X2, X13) == 0; F:→ 260
+ 188: test Objects.equals(X2, X13) != 0; T:→ 260
  189: X12 ← null;
  190: I14 ← Frame1i2x.i0(X9);
  191: X15 ← [];
@@ -599,7 +599,7 @@ solve_x0(x1:*[]@xxxx, x2:String):
  202: test X20 == null; T:→ 205
  203: addRef(X10); X19 ← newStackEntry(⟦wordle.r8t+1:276_1 _t0 = score(guess, #) ∥ response=X10⟧);
  204: X19 ← TState.fillStackEntry(X0, X20, X19, ⟨⸨False; True⸩, x0:String⟩, mMemo_6@xxxx, null);
--205: test Objects.equals(X10, X17) == 0; T:→ 207
+-205: test Objects.equals(X10, X17) != 0; F:→ 207
  206: I20 ← 1; → 208
 -207: I20 ← 0;
 -208: test X19 == null; T:→ 211

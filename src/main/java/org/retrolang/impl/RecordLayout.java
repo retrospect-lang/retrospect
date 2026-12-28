@@ -441,8 +441,8 @@ public class RecordLayout extends FrameLayout {
         CodeValue offset = CodeValue.of(overflowPos);
         return switch (numVar.encoding) {
           case UINT8 -> Op.UINT8_ARRAY_ELEMENT.result(byteOverflow, offset);
-          case INT32 -> CodeGen.INT_FROM_BYTES_OP.result(byteOverflow, offset);
-          case FLOAT64 -> CodeGen.DOUBLE_FROM_BYTES_OP.result(byteOverflow, offset);
+          case INT32 -> ArrayOps.INT_FROM_BYTES_OP.result(byteOverflow, offset);
+          case FLOAT64 -> ArrayOps.DOUBLE_FROM_BYTES_OP.result(byteOverflow, offset);
         };
       }
     } else {
@@ -527,8 +527,8 @@ public class RecordLayout extends FrameLayout {
       Op op =
           switch (numVar.encoding) {
             case UINT8 -> Op.SET_UINT8_ARRAY_ELEMENT;
-            case INT32 -> CodeGen.SET_BYTES_FROM_INT_OP;
-            case FLOAT64 -> CodeGen.SET_BYTES_FROM_DOUBLE_OP;
+            case INT32 -> ArrayOps.SET_BYTES_FROM_INT_OP;
+            case FLOAT64 -> ArrayOps.SET_BYTES_FROM_DOUBLE_OP;
           };
       CodeValue byteOverflow = frameClass.getPtrField.get(BYTE_OVERFLOW_INDEX).result(frame);
       return op.block(byteOverflow, CodeValue.of(overflowPos), v);

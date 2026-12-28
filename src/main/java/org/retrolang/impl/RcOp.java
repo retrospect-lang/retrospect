@@ -16,6 +16,7 @@
 
 package org.retrolang.impl;
 
+import com.google.common.base.Preconditions;
 import com.google.errorprone.annotations.CanIgnoreReturnValue;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -40,8 +41,22 @@ public class RcOp extends Op {
 
   /// Returns true if each caller of `op` is responsible for decrementing the root count of the
   /// result. See [RC.Out].
-  public static boolean isResultRcOut(Op op) {
-    return (op instanceof RcOp rcOp) && rcOp.resultIsRcOut;
+  public static boolean isResultRcOut(Op.Result opResult) {
+    for (; ; ) {
+      if ((opResult.op instanceof RcOp rcOp) && rcOp.resultIsRcOut) {
+        return true;
+      }
+      int returnsArg = opResult.op.returnsArg();
+      if (returnsArg < 0) {
+        return false;
+      }
+      CodeValue arg = opResult.args.get(returnsArg);
+      if (arg instanceof Op.Result nested) {
+        opResult = nested;
+      } else {
+        return false;
+      }
+    }
   }
 
   /// Returns a Bits that contains `i` if the corresponding arg of `op` is annotated [RC.In].
@@ -91,6 +106,19 @@ public class RcOp extends Op {
     this.argIsRcIn = builder.argIsRcIn;
     assert (resultType != null && !resultType.isPrimitive()) || !resultIsRcOut;
     assert argIsRcIn.stream().noneMatch(i -> argTypes.get(i).isPrimitive());
+  }
+
+  private RcOp(RcOp voidOp, int argIndex) {
+    super(voidOp, argIndex);
+    assert !voidOp.resultIsRcOut;
+    Preconditions.checkArgument(!voidOp.argIsRcIn.test(argIndex));
+    this.resultIsRcOut = false;
+    this.argIsRcIn = voidOp.argIsRcIn;
+  }
+
+  @Override
+  public RcOp returningArg(int i) {
+    return new RcOp(this, i);
   }
 
   /// A version of [Op#SET_OBJ_ARRAY_ELEMENT] with its third argument (the object stored) marked

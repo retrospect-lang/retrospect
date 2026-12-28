@@ -26,6 +26,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.IntFunction;
+import java.util.function.UnaryOperator;
 import java.util.stream.IntStream;
 import org.jspecify.annotations.Nullable;
 import org.retrolang.impl.TemplateBuilder.CompoundBase;
@@ -1014,6 +1015,24 @@ public sealed interface Template {
       }
     }
 
+    Template updateElements(UnaryOperator<Template> updater) {
+      // If we're lucky, each of our elements will be unchanged by the updater and we can return
+      // this as the result; otherwise we'll have to allocate a new Template[] and a new
+      // Compound.
+      Template[] newElements = null;
+      for (int i = 0; i < elements.length; i++) {
+        Template t = elements[i];
+        Template t2 = updater.apply(t);
+        if (t2 != t) {
+          if (newElements == null) {
+            newElements = Arrays.copyOf(elements, elements.length);
+          }
+          newElements[i] = t2;
+        }
+      }
+      return (newElements == null) ? this : new Compound(baseType, newElements);
+    }
+
     @Override
     @RC.Out
     public Value getValue(TState tstate, VarSource vars) {
@@ -1097,21 +1116,7 @@ public sealed interface Template {
 
     @Override
     Template build(VarAllocator allocator) {
-      // If we're lucky, each of our elements will be unchanged by building and we can return
-      // ourself as the result; otherwise we'll have to allocate a new Template[] and a new
-      // Compound.
-      Template[] newElements = null;
-      for (int i = 0; i < elements.length; i++) {
-        Template t = elements[i];
-        Template t2 = t.toBuilder().build(allocator);
-        if (t2 != t) {
-          if (newElements == null) {
-            newElements = Arrays.copyOf(elements, elements.length);
-          }
-          newElements[i] = t2;
-        }
-      }
-      return (newElements == null) ? this : new Compound(baseType, newElements);
+      return updateElements(t -> t.toBuilder().build(allocator));
     }
 
     @Override
